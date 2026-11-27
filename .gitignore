@@ -71,3 +71,6 @@ other/literature/*.pdf
 # Quarto's build output (the website is built and published by GitHub Actions: .github/workflows/website.yml)
 website/_site/
 website/.quarto/
+
+# CDK jar, downloaded by scripts/19-test_python_tools.py
+other/java/
