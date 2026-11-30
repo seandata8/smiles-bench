@@ -204,3 +204,6 @@ a.quarto-xref { text-decoration: none; }
 #tbl-questions figcaption { text-align: left; }
 #tbl-questions table { --bs-table-bg: transparent; background: transparent; }
 #tbl-questions th, #tbl-questions td { text-align: left; }
+
+/* The molecules chart: 80% wide (set in index.qmd), centred (the page grid ignores fig-align) */
+#fig-molecules img { display: block; margin-left: auto; margin-right: auto; }
