@@ -21,6 +21,8 @@
 #   ordinary resolution shows them (pyopenms: CoarseIsotopePatternGenerator)
 # - IsoSpecPy, pyteomics: the single most probable isotope combination (isotopologue)
 # - IsoSpecPy (binned): combinations summed into 1-Da bins, as a spectrum shows them, but each bin's mass is its centre
+# - RDKit has no isotope pattern, so the usual shortcut: its exact (monoisotopic) mass, ExactMolWt(), plus a proton.
+#   It reads the SMILES itself, so a labelled atom ([18F]) is at its label's mass
 # Stereocentres: every tool reads the same SMILES string itself.
 # - RDKit: FindMolChiralCenters(includeUnassigned=True), so centres the SMILES leaves unmarked count too
 # - Indigo (countStereocenters()) and Open Babel (its stereo facade): only the centres the SMILES marks; neither offers
@@ -54,6 +56,7 @@ import pyteomics.mass
 from indigo import Indigo
 from openbabel import openbabel
 from rdkit import Chem
+from rdkit.Chem import Descriptors
 
 from smiley_bench import cdk, paths
 from smiley_bench.benchmark import hand_count
@@ -125,6 +128,14 @@ def by_pyteomics(counts):
 
 MASS_TOOLS = {"molmass": by_molmass, "pyopenms": by_pyopenms, "IsoSpecPy": by_isospecpy,
               "IsoSpecPy\n(binned)": by_isospecpy_binned, "pyteomics": by_pyteomics}
+PROTON_MASS = 1.007276  # u
+
+
+def by_rdkit_exact_mass(smiles):
+    """[M+H]+ as the exact mass of the molecule's most common isotopes plus a proton: the monoisotopic peak."""
+    return Descriptors.ExactMolWt(Chem.MolFromSmiles(smiles)) + PROTON_MASS
+
+
 def by_rdkit(smiles, legacy):
     mol = molecule(smiles, "chirality")
     return len(Chem.FindMolChiralCenters(mol, includeUnassigned=True, useLegacyImplementation=legacy))
@@ -230,6 +241,8 @@ for name, *forms in tests.filter(pl.col("test") == "mass").select("name", *FORMS
     for form, smiles in enumerate(forms, start=1):
         mol = molecule(smiles, "mass")
         answer, ion = isotope_mass(mol), with_proton(isotope_counts(mol))
+        rows.append(ask("RDKit\n(exact mass\n+ 1.007)", "isotope_mass", name, form, answer, MZ_TOLERANCE,
+                        by_rdkit_exact_mass, smiles))
         for tool, by in MASS_TOOLS.items():
             rows.append(ask(tool, "isotope_mass", name, form, answer, MZ_TOLERANCE, ion_mz, by, ion))
 for name, cell, *forms in tests.filter(pl.col("test") == "chirality").select("name", "chiral_atoms", *FORMS).iter_rows():

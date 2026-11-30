@@ -366,7 +366,8 @@ def plot_overall(
     return figure
 
 
-def plot_groups_by_test(summary, groups, tests, width=9, wrong=False, error_bars=True, n_column="questions"):
+def plot_groups_by_test(summary, groups, tests, width=9, wrong=False, error_bars=True, n_column="questions",
+                        value_labels=True, legend_columns=None):
     """% correct on each test (pass@1, with its 95% interval) for groups of models: the tests along the x-axis, one
     bar per group in each, labelled with its value.
 
@@ -374,7 +375,8 @@ def plot_groups_by_test(summary, groups, tests, width=9, wrong=False, error_bars
     groups: {group name: colour}, in the order to draw them. tests: {test: label on the x-axis}, in order.
     width: the figure's width in inches. wrong: draw the % wrong instead (100 minus the % correct, its interval
     flipped the same way), with the y-axis only as high as the bars need, so small differences can be seen while
-    the bars still start at 0. error_bars: False to leave out the 95% intervals.
+    the bars still start at 0. error_bars: False to leave out the 95% intervals. value_labels: False to leave out
+    the % above each bar (too crowded with many groups). legend_columns: the legend's columns (default: one row).
     Each bar's n, from the summary's n_column (by default its number of questions, the unit of the interval), is
     shown: under each test's label when there is one group, or after each group's name in the legend when there are
     more (each group has the same n in every test)."""
@@ -411,7 +413,7 @@ def plot_groups_by_test(summary, groups, tests, width=9, wrong=False, error_bars
                label=group if len(groups) == 1 else group_label)
         if error_bars:
             ax.errorbar(x, heights, yerr=[below, above], fmt="none", color="#0b0b0b", capsize=4, linewidth=1)
-        for x_bar, height, test in zip(x, heights, tests):
+        for x_bar, height, test in zip(x, heights, tests if value_labels else []):
             ax.annotate(f"{height:.0f}%", (x_bar, upper[test]), xytext=(0, 4), textcoords="offset points", ha="center",
                         va="bottom", fontsize=11, color="#0b0b0b")
     ax.set_xticks(range(len(tests)), tick_labels, fontsize=12)
@@ -429,7 +431,8 @@ def plot_groups_by_test(summary, groups, tests, width=9, wrong=False, error_bars
     ax.set_axisbelow(True)
     ax.spines[["top", "right"]].set_visible(False)
     ax.spines[["left", "bottom"]].set_color("#8a8984")
-    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=len(groups), fontsize=12)
+    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=legend_columns or len(groups),
+              fontsize=12)
     return figure
 
 

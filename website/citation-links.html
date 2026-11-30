@@ -1,0 +1,13 @@
+<!-- A citation in the text opens the work itself (its DOI or URL, from the reference list) in a new tab, rather than
+     jumping down to the reference list; works with no link stay as they are. -->
+<script>
+document.querySelectorAll('a[role="doc-biblioref"]').forEach(function (cite) {
+  const entry = document.getElementById(cite.getAttribute("href").slice(1));
+  const link = entry && entry.querySelector('a[href^="http"]');
+  if (link) {
+    cite.href = link.href;
+    cite.target = "_blank";
+    cite.rel = "noopener";
+  }
+});
+</script>

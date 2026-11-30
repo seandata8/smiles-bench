@@ -3,9 +3,13 @@ project:
 
 website:
   title: "Smiles-Bench"
+  page-footer:
+    center: "Sean Murphy · [GitHub repository](https://github.com/seandata8/smiles-bench)"
 
 format:
   html:
     theme: cosmo
     css: styles.css
-    include-after-body: bold-figure-labels.html
+    include-after-body:
+      - bold-figure-labels.html
+      - citation-links.html
