@@ -101,8 +101,8 @@ body { background: #fbf6e6; }
 /* Section headers: no underline, and as wide as the figures, so they sit at the figures' left edge. */
 h2 { border-bottom: none !important; margin-top: 2.5rem; }
 
-/* Figure captions in a darker grey than Quarto's, for easier reading */
-figcaption.quarto-float-caption { color: #3a3a3a !important; }
+/* Figure and table captions: body-text size (the theme sets 0.9rem) and a darker grey than Quarto's, for easier reading */
+figcaption.quarto-float-caption { color: #3a3a3a !important; font-size: 1rem; }
 
 /* The hardest molecules: the parent and the benchmark's molecule side by side (one above the other on a phone),
    each with its SMILES underneath: removed atoms in red on the parent, added atoms in blue on the benchmark molecule,
@@ -177,3 +177,30 @@ figcaption.quarto-float-caption { color: #3a3a3a !important; }
   .explainer-drawings, .explainer-smiles { flex-direction: column; align-items: center; }
   .explainer-labels { display: none; }
 }
+
+/* A footnote under a table (the lettered notes under the related-benchmarks table) */
+.table-note { font-size: 0.85rem; color: #555; margin-top: -0.75rem; margin-bottom: 1.5rem; padding-left: 2em; }
+
+/* Ticks and crosses in the related-benchmarks table: bold, ticks in green, crosses in light grey */
+#tbl-related .yes, #tbl-related .no { font-weight: 700; }
+#tbl-related .yes { color: #1a7f37; }
+#tbl-related .no { color: #b0b0b0; }
+
+/* Cross-references (Table 1, Figure 3, ...): no underline, like the citations (the theme underlines every link) */
+a.quarto-xref { text-decoration: none; }
+
+/* Table 1's caption: left-justified (the theme centres it) */
+#tbl-related figcaption { text-align: left; }
+
+/* Table 1: transparent background, so the page's beige shows through (the theme fills table cells with white) */
+#tbl-related table { --bs-table-bg: transparent; background: transparent; }
+
+/* Table 1: columns only as wide as their contents (the theme stretches tables to the full width), centred on the page */
+#tbl-related table { width: auto; margin-left: auto; margin-right: auto; }
+#tbl-related col { width: auto !important; }  /* Quarto writes a fixed 14% width on each column */
+#tbl-related th, #tbl-related td { padding-left: 0.9rem; padding-right: 0.9rem; }
+
+/* Table 2 (the ten questions): left-aligned, with the same transparent background and left caption as Table 1 */
+#tbl-questions figcaption { text-align: left; }
+#tbl-questions table { --bs-table-bg: transparent; background: transparent; }
+#tbl-questions th, #tbl-questions td { text-align: left; }
