@@ -19,6 +19,11 @@ from scipy.stats import t
 from smiles_bench import paths
 from smiles_bench.tables import LEVELS
 
+# The gap between an axis's title and its tick labels, in points (matplotlib's default, 4, sets the title too close).
+# Set here for every chart: each chart script imports this module (scripts 22 and 24 import it for this alone).
+LABEL_PAD = 10
+plt.rcParams["axes.labelpad"] = LABEL_PAD
+
 SIGNIFICANCE = 0.05
 BRACKET_BASE = 104  # height of the lowest row of brackets, just above 100%
 BRACKET_STEP = 9  # height between rows of brackets

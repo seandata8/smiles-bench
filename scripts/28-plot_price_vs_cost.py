@@ -10,8 +10,9 @@
 # particle-1's is its flex endpoint's, worked out from what its answers were charged). The cost is the average over
 # a model's finished trials of what its answers to the 150 prompts were charged (Grok's one trial). Both axes are
 # logarithmic, since prices and costs each span three orders of magnitude; the chart gives the Pearson correlation of
-# the logarithms (the values as plotted), and the one on the dollar values is printed only. Dots are coloured by price tier (figures.tier()),
-# not named, so the trend can be seen; the dashed line is the least-squares fit to the logarithms.
+# the logarithms (the values as plotted), and the one on the dollar values is printed only. Dots are coloured by
+# company, as on the other charts (figures.company_color()), not named, so the trend can be seen; the dashed line is
+# the least-squares fit to the logarithms. No legend: it shares the one scripts/29-plot_score_vs_tokens.py draws.
 # Saves other/figures/price_vs_cost.png, and the numbers as data/02-analysis_data/price_vs_cost.csv.
 #
 #   uv run scripts/28-plot_price_vs_cost.py
@@ -24,7 +25,7 @@ from scipy.stats import pearsonr
 
 from smiles_bench import paths
 from smiles_bench.analysis import finished_results
-from smiles_bench.figures import TIER_COLORS, tier
+from smiles_bench.figures import company_color, tier
 
 PATH = paths.ROOT / "other" / "figures" / "price_vs_cost.png"
 TRIALS = 3  # the trials planned for each model
@@ -48,8 +49,7 @@ PRICES = {
     "anthropic/claude-fable-5.2": 20.00,
     "openai/gpt-6-astra": 25.00,
 }
-TIER_NAMES = {"low": "Low (under \\$2)", "med": "Medium (\\$3 to \\$6)", "high": "High (\\$10 to \\$25)"}
-NAME_SIZE, AXIS_SIZE = 12.5, 14  # the size of the tick labels, legend and Pearson values; of the axis titles
+NAME_SIZE, AXIS_SIZE = 18.75, 21  # tick labels, legend and Pearson value; axis titles (large, for half width)
 
 
 def dollars(value, _):
@@ -82,15 +82,13 @@ print(f"Pearson r: {r_dollars:.2f} on the dollar values (p = {p_dollars:.2f}), {
       f"(p = {p_logs:.2f}); n = {table.height}")
 
 figure, ax = plt.subplots(figsize=(9, 6.6), layout="constrained")
-for name in TIER_NAMES:
-    one = table.filter(pl.col("tier") == name)
-    ax.scatter(one["price"], one["cost"], s=110, color=TIER_COLORS[name], edgecolor="white", linewidth=1.2, zorder=3,
-               label=TIER_NAMES[name])
+ax.scatter(price, cost, s=220, color=[company_color(m) for m in table["model"]], edgecolor="white", linewidth=1.2,
+           zorder=3)
 # The line of best fit, by least squares on the logarithms (a straight line on these axes)
 slope, intercept = np.polyfit(np.log10(price), np.log10(cost), 1)
 line_x = np.array([price.min(), price.max()])
 ax.plot(line_x, 10 ** (intercept + slope * np.log10(line_x)), color="#5f5e5a", linewidth=1.5, linestyle="--",
-        zorder=2, label="Best fit")
+        zorder=2)
 print(f"Best fit: log10(cost) = {intercept:.2f} + {slope:.2f} log10(price)")
 ax.set_xscale("log")
 ax.set_yscale("log")
@@ -100,14 +98,12 @@ ax.xaxis.set_major_formatter(FuncFormatter(dollars))
 ax.yaxis.set_major_formatter(FuncFormatter(dollars))
 ax.tick_params(labelsize=NAME_SIZE)
 ax.set_xlabel("Price of a million output tokens (batch)", fontsize=AXIS_SIZE)
-ax.set_ylabel("Cost of one trial of the benchmark", fontsize=AXIS_SIZE)
+ax.set_ylabel("Cost of one trial", fontsize=AXIS_SIZE)
 ax.grid(True, which="major", color="#e4e3df", linewidth=0.8)
 ax.set_axisbelow(True)
 ax.spines[["top", "right"]].set_visible(False)
 ax.spines[["left", "bottom"]].set_color("#8a8984")
 ax.text(0.03, 0.97, f"Pearson r = {r_logs:.2f}", transform=ax.transAxes, ha="left", va="top", fontsize=NAME_SIZE,
         color="#0b0b0b")
-ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.13), ncol=len(TIER_NAMES) + 1,
-          fontsize=NAME_SIZE)  # below the plot, as on the other charts
 figure.savefig(PATH, dpi=150, transparent=True)
 print(f"Saved {PATH.relative_to(paths.ROOT)}")
