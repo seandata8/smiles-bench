@@ -201,9 +201,9 @@ a.quarto-xref { text-decoration: none; }
 #tbl-related th, #tbl-related td { padding-left: 0.9rem; padding-right: 0.9rem; }
 
 /* Table 2 (the ten questions): left-aligned, with the same transparent background and left caption as Table 1 */
-#tbl-questions figcaption, #tbl-mass figcaption, #tbl-atoms figcaption, #tbl-bonds figcaption { text-align: left; }
-#tbl-questions table, #tbl-mass table, #tbl-atoms table, #tbl-bonds table { --bs-table-bg: transparent; background: transparent; }
-#tbl-questions th, #tbl-questions td, #tbl-mass th, #tbl-mass td, #tbl-atoms th, #tbl-atoms td, #tbl-bonds th, #tbl-bonds td { text-align: left; }
+#tbl-questions figcaption, #tbl-mass figcaption, #tbl-atoms figcaption, #tbl-bonds figcaption, #tbl-rings figcaption, #tbl-chirality figcaption { text-align: left; }
+#tbl-questions table, #tbl-mass table, #tbl-atoms table, #tbl-bonds table, #tbl-rings table, #tbl-chirality table { --bs-table-bg: transparent; background: transparent; }
+#tbl-questions th, #tbl-questions td, #tbl-mass th, #tbl-mass td, #tbl-atoms th, #tbl-atoms td, #tbl-bonds th, #tbl-bonds td, #tbl-rings th, #tbl-rings td, #tbl-chirality th, #tbl-chirality td { text-align: left; }
 
 /* The molecules chart: 80% wide (set in index.qmd), centred (the page grid ignores fig-align) */
 #fig-molecules img, #fig-bortezomib-spectrum img { display: block; margin-left: auto; margin-right: auto; }
