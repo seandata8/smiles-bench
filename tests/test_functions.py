@@ -9,7 +9,7 @@ import numpy as np
 import polars as pl
 import pytest
 
-from smiley_bench.analysis import (
+from smiles_bench.analysis import (
     compare_models,
     holm,
     keep_complete_levels,
@@ -18,9 +18,9 @@ from smiley_bench.analysis import (
     sign_flip_test,
     summarise,
 )
-from smiley_bench.figures import stack_brackets
-from smiley_bench.scoring import is_correct, parse_answer
-from smiley_bench.simulation import simulate_results
+from smiles_bench.figures import stack_brackets
+from smiles_bench.scoring import is_correct, parse_answer
+from smiles_bench.simulation import simulate_results
 
 
 @pytest.mark.parametrize(

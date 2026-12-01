@@ -16,8 +16,8 @@ from matplotlib.patches import Patch, Rectangle
 from matplotlib.transforms import Bbox
 from scipy.stats import t
 
-from smiley_bench import paths
-from smiley_bench.tables import LEVELS
+from smiles_bench import paths
+from smiles_bench.tables import LEVELS
 
 SIGNIFICANCE = 0.05
 BRACKET_BASE = 104  # height of the lowest row of brackets, just above 100%

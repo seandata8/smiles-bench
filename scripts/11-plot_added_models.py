@@ -15,9 +15,9 @@
 import matplotlib.pyplot as plt
 import polars as pl
 
-from smiley_bench import paths
-from smiley_bench.figures import COMPANY_COLORS, short_name
-from smiley_bench.tables import read_with_canary
+from smiles_bench import paths
+from smiles_bench.figures import COMPANY_COLORS, short_name
+from smiles_bench.tables import read_with_canary
 
 FIGURES = paths.ROOT / "other" / "figures"
 ADDED = "google/gemini-4-neon"

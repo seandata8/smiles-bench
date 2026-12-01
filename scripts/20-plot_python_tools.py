@@ -17,9 +17,9 @@ import matplotlib.pyplot as plt
 import polars as pl
 from matplotlib.patches import Patch
 
-from smiley_bench import paths
-from smiley_bench.figures import company_color, company_legend
-from smiley_bench.tables import read_with_canary
+from smiles_bench import paths
+from smiles_bench.figures import company_color, company_legend
+from smiles_bench.tables import read_with_canary
 
 BAR_COLOR = "#6250d6"  # every Python tool but RDKit's first choice
 RDKIT_COLOR = "#e8a33d"  # amber: RDKit has no brand colour of its own

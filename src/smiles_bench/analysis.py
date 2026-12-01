@@ -27,8 +27,8 @@ import numpy as np
 import polars as pl
 from scipy.stats import norm, t
 
-from smiley_bench import paths
-from smiley_bench.tables import LEVELS, read_with_canary
+from smiles_bench import paths
+from smiles_bench.tables import LEVELS, read_with_canary
 
 METRICS = ["pass@1", "pass@k", "pass^k"]
 INTERVAL_METHODS = ["bootstrap", "t", "wilson"]

@@ -16,9 +16,9 @@
 
 import polars as pl
 
-from smiley_bench import paths
-from smiley_bench.analysis import finished_results
-from smiley_bench.figures import group_bands, plot_band_bars
+from smiles_bench import paths
+from smiles_bench.analysis import finished_results
+from smiles_bench.figures import group_bands, plot_band_bars
 
 PATH = paths.ROOT / "other" / "figures" / "form_results.png"
 TRIALS = 3  # the trials planned for each model

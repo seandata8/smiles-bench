@@ -6,7 +6,7 @@
 
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]  # src/smiley_bench/paths.py -> project root
+ROOT = Path(__file__).resolve().parents[2]  # src/smiles_bench/paths.py -> project root
 
 SIMULATED_DATA = ROOT / "data" / "00-simulated_data"
 RAW_DATA = ROOT / "data" / "01-raw_data"

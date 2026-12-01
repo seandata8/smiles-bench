@@ -4,7 +4,7 @@
 # Author: Sean Murphy
 # Date: 12 November 2026
 # Pre-requisites: uv add rdkit numpy
-# Used by the molecule viewer (src/smiley_bench/viewer.py).
+# Used by the molecule viewer (src/smiles_bench/viewer.py).
 #
 # The @/@@ label of an atom depends on the order of its neighbours in the SMILES string (OpenSMILES): the previous
 # atom, then the implicit H or lone pair, then ring-closure partners in the order their digits follow the atom, then

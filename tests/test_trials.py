@@ -7,7 +7,7 @@
 
 import polars as pl
 
-from smiley_bench.trials import choose_trial, read_trials, record_trial
+from smiles_bench.trials import choose_trial, read_trials, record_trial
 
 
 def trials(*rows):

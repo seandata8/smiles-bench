@@ -4,10 +4,10 @@
 # Date: 11 November 2026
 # Pre-requisites: none
 # Only the results are simulated; the benchmark table is ours. How the fake models answer is described in
-# src/smiley_bench/simulation.py.
+# src/smiles_bench/simulation.py.
 
-from smiley_bench import paths
-from smiley_bench.simulation import simulate_results, true_accuracy
+from smiles_bench import paths
+from smiles_bench.simulation import simulate_results, true_accuracy
 
 QUESTIONS_PER_LEVEL = 20
 TRIALS = 5

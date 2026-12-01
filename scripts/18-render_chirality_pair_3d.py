@@ -15,9 +15,9 @@ import json
 import polars as pl
 from rdkit import Chem
 
-from smiley_bench import paths
-from smiley_bench.stereo3d import model_3d
-from smiley_bench.tables import read_with_canary
+from smiles_bench import paths
+from smiles_bench.stereo3d import model_3d
+from smiles_bench.tables import read_with_canary
 
 MOLECULES = ["trovan-tropine-deriv", "spiro-heptane-F"]  # left, right
 PAGE = "#fbf6e6"  # the page's background (website/styles.css)

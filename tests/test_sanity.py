@@ -7,7 +7,7 @@
 
 import json
 
-from smiley_bench import sanity
+from smiles_bench import sanity
 
 
 def test_valid_json_needs_every_field_of_the_test_and_nothing_around_it():

@@ -11,7 +11,7 @@ import networkx as nx
 import numpy as np
 import pytest
 
-from smiley_bench.properties import (
+from smiles_bench.properties import (
     ISOTOPES,
     TASKS,
     TESTS,

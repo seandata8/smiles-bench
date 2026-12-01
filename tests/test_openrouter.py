@@ -11,7 +11,7 @@ import httpx2
 import openai
 import pytest
 
-from smiley_bench import openrouter, paths
+from smiles_bench import openrouter, paths
 
 
 class AlwaysTimesOut:

@@ -11,8 +11,8 @@ import pytest
 from rdkit import Chem
 from rdkit.Chem import AllChem
 
-from smiley_bench.stereo3d import ATOM, TOKEN, labels_from_3d, model_3d
-from smiley_bench.viewer import build_model, page_html, ranked_groups
+from smiles_bench.stereo3d import ATOM, TOKEN, labels_from_3d, model_3d
+from smiles_bench.viewer import build_model, page_html, ranked_groups
 
 TROGER = "Cc1ccc2c(c1)C[N@@]1C[N@]2Cc2cc(C)ccc21"  # (5S,11S)-Tröger's base
 

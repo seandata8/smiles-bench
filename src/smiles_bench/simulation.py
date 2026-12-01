@@ -19,7 +19,7 @@ import numpy as np
 import polars as pl
 from scipy.stats import beta
 
-from smiley_bench.tables import LEVELS, RESULTS_COLUMNS
+from smiles_bench.tables import LEVELS, RESULTS_COLUMNS
 
 # How much questions differ in difficulty: smaller means more different. With 5, a model whose accuracy is 60%
 # has about a 1-in-4 chance of being below 35% on a given question.

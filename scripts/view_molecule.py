@@ -15,8 +15,8 @@ import re
 import subprocess
 import unicodedata
 
-from smiley_bench import paths
-from smiley_bench.viewer import build_model, page_html
+from smiles_bench import paths
+from smiles_bench.viewer import build_model, page_html
 
 parser = argparse.ArgumentParser(description="Make an interactive 3D viewer page for a molecule.")
 parser.add_argument("smiles", help="the molecule, with stereo marks on the centres to check")

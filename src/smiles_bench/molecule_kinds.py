@@ -50,5 +50,5 @@ def molecule_type(name, status):
     if status == "final-np":
         return NATURAL
     if name not in MOLECULE_TYPES:
-        raise ValueError(f"{name} has no kind: add it to MOLECULE_TYPES in src/smiley_bench/molecule_kinds.py")
+        raise ValueError(f"{name} has no kind: add it to MOLECULE_TYPES in src/smiles_bench/molecule_kinds.py")
     return MOLECULE_TYPES[name]
