@@ -215,3 +215,12 @@ a.quarto-xref { text-decoration: none; }
 /* Figure 1's caption at the width of Figure 2's (Quarto puts a side-by-side figure's caption in the body column, 799px
    wide on a desktop screen), centred */
 #fig-molecules figcaption, #fig-bortezomib-spectrum figcaption { max-width: 799px; margin-left: auto; margin-right: auto; }
+
+/* "Results on these molecules →" and "← How these molecules were designed": small grey links between the
+   Molecules sections and Results by Molecule */
+a.jump { font-size: 0.9rem; color: #6b6b6b; text-decoration: none; }
+a.jump:hover { color: #2a78d6; }
+#fig-results-shared img, #fig-results-mass img, #fig-results-atoms img, #fig-results-bonds img, #fig-results-rings img,
+#fig-results-chirality img { display: block; margin-left: auto; margin-right: auto; }
+#fig-results-shared figcaption, #fig-results-mass figcaption, #fig-results-atoms figcaption, #fig-results-bonds figcaption, #fig-results-rings figcaption,
+#fig-results-chirality figcaption { max-width: 799px; margin-left: auto; margin-right: auto; }
