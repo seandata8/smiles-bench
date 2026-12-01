@@ -12,10 +12,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 import polars as pl
 from matplotlib.colors import to_rgb
-from matplotlib.patches import Rectangle
+from matplotlib.patches import Patch, Rectangle
 from matplotlib.transforms import Bbox
 from scipy.stats import t
 
+from smiley_bench import paths
 from smiley_bench.tables import LEVELS
 
 SIGNIFICANCE = 0.05
@@ -744,4 +745,59 @@ def plot_bands(scores, groups, fit_models=(), boxes=None, box_notes=None):
             extent = note.get_window_extent()
             shift = max(edges[0] + 4 - extent.x0, 0) - max(extent.x1 - (edges[1] - 4), 0)  # keep the note in its band
             note.set_x(note.get_position()[0] + shift / figure.dpi)
+    return figure
+
+
+def group_bands(bands):
+    """For bars that pool groups of models (bands: {band name: its group numbers}): each model's band, and each
+    band's colour (its middle group's, from group_colors()). The groups are those saved by
+    scripts/07-plot_results.py (data/02-analysis_data/groups.csv)."""
+    group_of = dict(pl.read_csv(paths.ANALYSIS_DATA / "groups.csv").rows())
+    group_color = group_colors(len(set(group_of.values())))
+    colors = {band: group_color[numbers[len(numbers) // 2] - 1] for band, numbers in bands.items()}
+    band_of = {model: band for model, group in group_of.items() for band, numbers in bands.items() if group in numbers}
+    return band_of, colors
+
+
+BAND_BAR = 0.36  # each bar's height in plot_band_bars(); a row's bars take this each of the row's 1 unit
+BAND_NAME_SIZE, BAND_NOTE_SIZE, BAND_VALUE_SIZE = 15, 12.5, 13  # its type sizes: a row's name, its note, the %
+
+
+def plot_band_bars(rows, values, colors, legend, positions=None):
+    """Horizontal bars of % correct: a row for each of `rows`, and in each row one bar for each band of groups, with
+    its % at its end.
+
+    rows: {key: (name, note)}, top to bottom; the note is written in grey under the name, to the left of the bars.
+    values: {(key, band): % correct}. colors: {band: colour}, the top bar of each row first. legend: {band: its label
+    in the legend}. positions: each row's place down the chart (default 0, 1, 2, ...), to leave a gap between blocks
+    of rows."""
+    positions = list(range(len(rows))) if positions is None else positions
+    top, bottom = min(positions) - 0.5, max(positions) + 0.5
+    figure, ax = plt.subplots(figsize=(10, 1.4 * (bottom - top)), layout="constrained")
+    for row, key in zip(positions, rows):
+        for k, band in enumerate(colors):
+            value = values[key, band]
+            y = row + (k - (len(colors) - 1) / 2) * BAND_BAR
+            ax.barh(y, value, height=BAND_BAR, color=colors[band], edgecolor="white", linewidth=1.5)
+            ax.text(value + 1, y, f"{value:.0f}%", va="center", fontsize=BAND_VALUE_SIZE, color="#0b0b0b")
+    # Each row's name, with its note in grey under it, to the left of its bars
+    ax.set_yticks(positions, [""] * len(rows))
+    for row, (name, note) in zip(positions, rows.values()):
+        ax.annotate(name, (0, row), xytext=(-10, 4), textcoords="offset points", xycoords=("axes fraction", "data"),
+                    ha="right", va="bottom", fontsize=BAND_NAME_SIZE, color="#0b0b0b")
+        ax.annotate(note, (0, row), xytext=(-10, -2), textcoords="offset points", xycoords=("axes fraction", "data"),
+                    ha="right", va="top", fontsize=BAND_NOTE_SIZE, color="#6b6b6b")
+    ax.set_ylim(bottom, top)  # the first row at the top
+    ax.set_xlim(0, 108)
+    ax.set_xticks(range(0, 101, 20))
+    ax.tick_params(axis="x", labelsize=BAND_VALUE_SIZE)
+    ax.tick_params(axis="y", length=0)
+    ax.set_xlabel("% correct", fontsize=BAND_NAME_SIZE)
+    ax.xaxis.grid(True, color="#e4e3df", linewidth=0.8)
+    ax.set_axisbelow(True)
+    ax.spines[["top", "right", "left"]].set_visible(False)
+    ax.spines["bottom"].set_color("#8a8984")
+    ax.legend(handles=[Patch(color=colors[band], label=legend[band]) for band in colors],
+              loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=len(colors), frameon=False,
+              fontsize=BAND_NOTE_SIZE + 1)
     return figure
