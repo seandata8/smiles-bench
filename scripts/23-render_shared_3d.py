@@ -1,8 +1,8 @@
 #### Preamble ####
 # Purpose: 3D models for the website's Molecules section: two of the five natural product derivatives asked in every
 #          test, daptomycin-deriv and digoxin-deriv, with Sean's changes in clouds and labelled (the other three are
-#          shown in the Discussion); and two of the bonds test's own molecules, sugammadex-deriv and phthalocyanine-Si,
-#          plain
+#          shown in the Discussion); and, plain, two of the bonds test's own molecules (sugammadex-deriv and
+#          phthalocyanine-Si) and two of the chirality test's (troger-base-Me and twistane-S-P-v2)
 # Author: Sean Murphy
 # Date: 30 November 2026
 # Pre-requisites: the molecule list, data/01-raw_data/molecule_tests.csv; a 3D model of daptomycin (PubChem CID
@@ -21,8 +21,8 @@
 # - phthalocyanine-Si is started flat from Sean's drawing, one arm straight up from the Si and one straight down, then
 #   minimised with its Si held octahedral (SI_N, SI_ANGLES): the SMILES bonds Si to only two of the four inner N, so
 #   built from the SMILES alone the Si is tetrahedral and both butyl arms lean to one face of the ring.
-# - digoxin-deriv is built from its own SMILES (src/smiley_bench/stereo3d.py, so its stereocentres are as
-#   written). digoxin-deriv's removed OH has no place in it, so its cloud is on the carbon that
+# - digoxin-deriv, troger-base-Me and twistane-S-P-v2 are built from their own SMILES (src/smiley_bench/stereo3d.py, so
+#   their stereocentres are as written). digoxin-deriv's removed OH has no place in it, so its cloud is on the carbon that
 #   lost it. Its butenolide, drawn as the 2-hydroxyfuran tautomer, changes no answer and is not marked.
 # The view: Sean's, if he has chosen one (VIEWS; --choose opens the model in Chrome to turn by hand, and its "Use this
 # view" button saves the view as <name>-view.json in Downloads, to move into VIEWS), else turned so the molecule is
@@ -56,6 +56,7 @@ from smiley_bench.tables import read_with_canary
 RED, BLUE, PURPLE = "#f27373", "#73a8f2", "#a983ea"  # removed, added, changed (as in the other molecule figures)
 PAGE = "#fbf6e6"  # the page's background (website/styles.css): see-through clouds need a solid background
 CLOUD = {"radius": 1.1, "opacity": 0.6}  # as in scripts/14-render_3d.py
+GROUP_MARGIN = 0.5  # A: a group's one cloud reaches this far past its furthest atom
 JS = "https://cdnjs.cloudflare.com/ajax/libs/3Dmol/2.4.2/3Dmol-min.js"
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"  # headless, to draw the picture (macOS)
 VIEW = (1400, 1000)  # the drawing's size in the browser, in pixels
@@ -69,14 +70,16 @@ PARENT_MODELS = {
     "daptomycin-deriv": STRUCTURES / "website" / "3D structure of Daptomycin (MOL).mol",
     "sugammadex-deriv": STRUCTURES / "website" / "3D structure of Sugammadex (sodium) (MOL).mol",  # PubChem CID 6918584
 }
+SHOW_HYDROGENS = {"troger-base-Me"}  # drawn with its hydrogens (small enough for them not to clutter it)
 DRAWINGS = {"phthalocyanine-Si": STRUCTURES / "phthalocyanine-Si.mol"}  # Sean's 2D drawings (Ketcher)
 HELD = (0.5, 5.0)  # each held heavy atom kept within 0.5 A of its place, by a force of 5 kcal/mol/A^2 beyond it
 SI_N = 1.90  # A, Si to each inner N in a silicon phthalocyanine
 SI_ANGLES = {"C-Si-C": 180.0, "C-Si-N": 90.0}  # octahedral Si: the two arms opposite, each square to the ring
 
 # Each molecule's changes: label, SMARTS, which matched atoms get the cloud, cloud colour, and how it is drawn
-# ("atoms": a cloud on each atom; "bond": an elongated cloud along the bond between the two atoms; "removed": a cloud
-# where the removed atom was, worked out when the model is built)
+# ("atoms": a cloud on each atom; "group": one cloud round all the atoms, at their centre, reaching GROUP_MARGIN past
+# the furthest; "bond": an elongated cloud along the bond between the two atoms; "removed": a cloud where the removed atom was,
+# worked out when the model is built)
 CHANGES = {
     "daptomycin-deriv": [
         ("C=C added", "[CH2]=[CH1]", [0, 1], BLUE, "bond"),
@@ -90,9 +93,16 @@ CHANGES = {
         # the middle digitoxose (two glycoside links): its C3, now a CH2 next to the C2 CH2
         ("OH removed", "O[CH1;r6]1[CH2;r6][CH2;r6][CH1;r6](O[CH1;R])[CH1;r6](C)O1", [3], RED, "atoms"),
     ],
-    # The bonds test's two: no clouds or labels, built from their own SMILES
+    # The bonds and chirality tests' molecules: no clouds or labels, except on the twistane hybrid
     "sugammadex-deriv": [],
     "phthalocyanine-Si": [],
+    "troger-base-Me": [],
+    # the stereocentres easy to miss: the sulfoxide S, the P, and the twistane cage (four of its carbons)
+    "twistane-S-P-v2": [
+        ("S", "[SX3](=O)", [0], PURPLE, "atoms"),
+        ("P", "P(=O)", [0], PURPLE, "atoms"),
+        ("Twistane", "C12CCC3CC1CCC3C2", list(range(10)), PURPLE, "group"),
+    ],
 }
 # Where each label goes: across and down the picture, as shares of its width and height, in empty space next to its
 # cloud (set by eye from the picture)
@@ -101,6 +111,8 @@ LABEL_PLACES = {
     "digoxin-deriv": {"Ring A: 6 to 5 atoms": (0.62, 0.56), "OH removed": (0.28, 0.07)},
     "sugammadex-deriv": {},
     "phthalocyanine-Si": {},
+    "troger-base-Me": {},
+    "twistane-S-P-v2": {"S": (0.10, 0.97), "P": (0.70, 0.12), "Twistane": (0.92, 0.97)},
 }
 
 
@@ -291,7 +303,7 @@ def daptomycin_model(mol):
 
 
 def build(name):
-    """The derivative's molecule, its 3D model (heavy atoms, in the molecule's atom order, turned so its longest
+    """The derivative's molecule, its 3D model (heavy atoms, and hydrogens if in SHOW_HYDROGENS, in the molecule's atom order, turned so its longest
     direction is across), and its clouds, elongated clouds and labels."""
     smiles = read_with_canary(paths.RAW_DATA / "molecule_tests.csv").filter(pl.col("name") == name)["smiles_1"][0]
     mol = Chem.MolFromSmiles(smiles)
@@ -305,12 +317,14 @@ def build(name):
     else:
         model = model_3d(smiles)
     Chem.AssignStereochemistryFrom3D(model)  # a model edited from a mol file has no stereo marks until read off it
-    heavy = Chem.RemoveHs(model)
+    heavy = model if name in SHOW_HYDROGENS else Chem.RemoveHs(model)
     # order[i]: the model's atom for the molecule's atom i; matched with stereocentres only if it has any (the
-    # phthalocyanine has none, and its macrocycle's E/Z marks, kept as distractors, stop a match that checks them)
+    # phthalocyanine has none, and its macrocycle's E/Z marks, kept as distractors, stop a match that checks them);
+    # any hydrogens kept go after the molecule's atoms
     has_stereocentres = bool(Chem.FindMolChiralCenters(mol, includeUnassigned=True))
-    order = heavy.GetSubstructMatch(mol, useChirality=has_stereocentres)
-    model = Chem.RenumberAtoms(heavy, list(order))
+    order = list(heavy.GetSubstructMatch(mol, useChirality=has_stereocentres))
+    order += [atom for atom in range(heavy.GetNumAtoms()) if atom not in order]
+    model = Chem.RenumberAtoms(heavy, order)
     xyz = model.GetConformer().GetPositions()
 
     middle = xyz.mean(axis=0)
@@ -334,6 +348,10 @@ def build(name):
         elif shape == "removed":
             point = turned(removed[text])
             clouds.append([listed(point), color])
+        elif shape == "group":
+            point = xyz[atoms].mean(axis=0)
+            reach = max(np.linalg.norm(xyz[a] - point) for a in atoms)  # to the furthest atom
+            clouds.append([listed(point), color, round(float(reach) + GROUP_MARGIN, 3)])
         else:
             clouds += [[listed(xyz[a]), color] for a in atoms]
             point = xyz[atoms].mean(axis=0)
@@ -350,8 +368,9 @@ def scene(model, clouds, bonds):
     return f"""const viewer = $3Dmol.createViewer(document.getElementById("view"), {{backgroundColor: "{PAGE}"}});
 viewer.addModel({json.dumps(Chem.MolToMolBlock(model))}, "sdf");
 viewer.setStyle({{}}, {{stick: {{radius: 0.18}}}});
-for (const [[x, y, z], color] of {json.dumps(clouds)}) {{
-  viewer.addSphere(Object.assign({{center: {{x: x, y: y, z: z}}, color: color}}, {json.dumps(CLOUD)}));
+for (const [[x, y, z], color, radius] of {json.dumps(clouds)}) {{  // a group's cloud has its own radius
+  viewer.addSphere(Object.assign({{center: {{x: x, y: y, z: z}}, color: color}}, {json.dumps(CLOUD)},
+                                 radius ? {{radius: radius}} : {{}}));
 }}
 for (const [start, end, color] of {json.dumps(bonds)}) {{  // an elongated cloud along a bond
   viewer.addCylinder(Object.assign({{start: {{x: start[0], y: start[1], z: start[2]}},
