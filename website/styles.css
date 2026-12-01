@@ -221,9 +221,9 @@ figure.quarto-float-tbl col { width: auto !important; }
    Molecules sections and Results by Molecule */
 a.jump { font-size: 0.9rem; color: #6b6b6b; text-decoration: none; }
 a.jump:hover { color: #2a78d6; }
-#fig-results-forms img, #fig-results-shared img, #fig-results-mass img, #fig-results-atoms img, #fig-results-bonds img, #fig-results-rings img,
+#fig-price-cost img, #fig-results-forms img, #fig-results-shared img, #fig-results-mass img, #fig-results-atoms img, #fig-results-bonds img, #fig-results-rings img,
 #fig-results-chirality img { display: block; margin-left: auto; margin-right: auto; }
-#fig-results-forms figcaption, #fig-results-shared figcaption, #fig-results-mass figcaption, #fig-results-atoms figcaption, #fig-results-bonds figcaption, #fig-results-rings figcaption,
+#fig-price-cost figcaption, #fig-results-forms figcaption, #fig-results-shared figcaption, #fig-results-mass figcaption, #fig-results-atoms figcaption, #fig-results-bonds figcaption, #fig-results-rings figcaption,
 #fig-results-chirality figcaption { max-width: 799px; margin-left: auto; margin-right: auto; }
 
 /* The SMILES in the forms table: plain dark type, without the theme's purple code colour and tinted background */

@@ -242,6 +242,8 @@ def plot_overall(
     score_marks=None,
     extra_notes=(),
     group_order=None,
+    text_scale=1.0,
+    text_scales=None,
 ):
     """A bar for each model's overall % correct (scores: model, score, answered, and optionally lower and upper, its
     95% interval in %, and cost, the dollars its answers cost, shown above the bar), grouped by tier from free to high, one hue per tier and a shade of it per model. Within a tier
@@ -263,6 +265,12 @@ def plot_overall(
 
     group_order: the names of tier_of's groups, left to right, if they are not the price tiers (TIERS).
 
+    text_scale: every size of type is multiplied by this (and the room left for each line of it), e.g. 1.3 for a
+    chart shown small on the page. text_scales: {kind of type: its own scale}, for type that should grow less, e.g.
+    because it would run into its neighbours: "cost" (each model's cost), "score" (its % and any mark above it),
+    "names" (the models' names under the bars) and "legend" (the legend of companies). Any kind left out uses
+    text_scale.
+
     `comparisons` (from compare_models, run within each tier: model_a, model_b, p_adjusted) adds a bracket for every
     pair of models that differ at Holm-adjusted p < 0.05, stacked as in plot_pass_at_1()."""
     tier_of = tier_of or {model: tier(model) for model in scores["model"]}
@@ -272,6 +280,8 @@ def plot_overall(
     has_costs = "cost" in scores.columns
     height = height or (6.4 if comparisons is not None else 5.6)
     figure, ax = plt.subplots(figsize=(1.0 * scores.height + 2.5, height))
+    scale = {kind: (text_scales or {}).get(kind, text_scale) for kind in ("cost", "score", "names", "legend")}
+    line_height = COST_LINE * max(scale["cost"], scale["score"])  # the room, in % points, for a line above a bar
     position, ticks, labels = 0.0, [], []
     position_of = {}
     if group_labels:
@@ -295,13 +305,14 @@ def plot_overall(
             label = f"{score:.0f}%" if answered == questions else f"{score:.0f}%*"  # the count is in the note below
             if has_costs:  # the cost in small grey type just above the bar, the score above it
                 ax.text(
-                    position, top + 1.5, cost_label(row["cost"]), ha="center", va="bottom", fontsize=15.6, color="#5f5e5a"
+                    position, top + 1.5, cost_label(row["cost"]), ha="center", va="bottom", fontsize=15.6 * scale["cost"],
+                    color="#5f5e5a",
                 )
-                top += COST_LINE
-            ax.text(position, top + 1.5, label, ha="center", va="bottom", fontsize=17, color="#0b0b0b")
+                top += line_height
+            ax.text(position, top + 1.5, label, ha="center", va="bottom", fontsize=17 * scale["score"], color="#0b0b0b")
             if model in (score_marks or {}):  # one line higher, above the score
-                ax.text(position, top + 1.5 + COST_LINE, score_marks[model], ha="center", va="bottom", fontsize=17,
-                        color="#0b0b0b")
+                ax.text(position, top + 1.5 + line_height, score_marks[model], ha="center", va="bottom",
+                        fontsize=17 * scale["score"], color="#0b0b0b")
             position_of[model] = position
             ticks.append(position)
             labels.append(short_name(model))
@@ -310,8 +321,8 @@ def plot_overall(
         if not group_labels:
             ax.bar(0, 0, color=TIER_COLORS[name], label=tier_labels.get(name, name))  # one legend entry per tier
         position += 0.6  # a gap between tiers
-    ax.set_xticks(ticks, labels, rotation=30, ha="right", fontsize=17)
-    top = 105 + (COST_LINE if has_costs else 0) + (COST_LINE if score_marks else 0)
+    ax.set_xticks(ticks, labels, rotation=30, ha="right", fontsize=17 * scale["names"])
+    top = 105 + (line_height if has_costs else 0) + (line_height if score_marks else 0)
     if comparisons is not None:
         drawn = comparisons.filter(
             pl.col("model_a").is_in(list(position_of)) & pl.col("model_b").is_in(list(position_of))
@@ -326,14 +337,14 @@ def plot_overall(
         for name, (left, right) in group_ends.items():
             ax.plot([left - 0.4, left - 0.4, right + 0.4, right + 0.4], [line - 2, line, line, line - 2],
                     color="#5f5e5a", lw=1.2)
-            ax.text((left + right) / 2, line + 1.5, group_labels[name], ha="center", va="bottom", fontsize=19,
-                    color="#0b0b0b")
-        top = line + 11
+            ax.text((left + right) / 2, line + 1.5, group_labels[name], ha="center", va="bottom",
+                    fontsize=19 * text_scale, color="#0b0b0b")
+        top = line + 11 * text_scale
         ax.spines["left"].set_bounds(0, 100)
     ax.set_ylim(0, top)
     ax.set_yticks(range(0, 101, 20))
-    ax.set_ylabel("% correct (95% CI)" if has_intervals else "% correct", fontsize=18)
-    ax.tick_params(axis="y", labelsize=17)
+    ax.set_ylabel("% correct (95% CI)" if has_intervals else "% correct", fontsize=18 * text_scale)
+    ax.tick_params(axis="y", labelsize=17 * text_scale)
     ax.yaxis.grid(True, color="#e4e3df", linewidth=0.8)
     ax.set_axisbelow(True)
     ax.spines[["top", "right"]].set_visible(False)
@@ -342,13 +353,13 @@ def plot_overall(
         for label, color in company_legend(scores["model"]).items():
             ax.bar(0, 0, color=color, label=label)
         ax.bar(0, 0, color=FREE_COLOR, label="Free models")
-        legend_top = 100 + (COST_LINE if score_marks else 0)  # raised by the marks' line, clear of the low bars' marks
-        ax.legend(frameon=False, loc="upper left", bbox_to_anchor=(0.01, legend_top / top), ncol=2, fontsize=15.6,
-                  columnspacing=1.2, handletextpad=0.4)
+        legend_top = 100 + (line_height if score_marks else 0)  # raised by the marks' line, clear of the low bars' marks
+        ax.legend(frameon=False, loc="upper left", bbox_to_anchor=(0.01, legend_top / top), ncol=2,
+                  fontsize=15.6 * scale["legend"], columnspacing=1.2, handletextpad=0.4)
     else:  # the legend in one row above the bars, where it cannot cover a label
         ax.legend(
             title=legend_title, frameon=False, loc="lower left", bbox_to_anchor=(0, 1.02), ncol=len(TIERS),
-            fontsize=17, title_fontsize=18, alignment="left",
+            fontsize=17 * text_scale, title_fontsize=18 * text_scale, alignment="left",
         )
     notes = list(extra_notes)
     unfinished = scores.filter(pl.col("answered") < questions).sort("model")
@@ -362,8 +373,9 @@ def plot_overall(
             "Brackets: models in the same tier that differ (paired sign-flip test, Holm-adjusted within the tier)"
         )
     if notes:
-        figure.text(0.01, 0.01, "\n".join(notes), ha="left", va="bottom", fontsize=14, color="#5f5e5a")
-    figure.tight_layout(rect=(0, 0.02 + 0.03 * len(notes), 1, 1))
+        figure.text(0.01, 0.01, "\n".join(notes), ha="left", va="bottom", fontsize=14 * text_scale,
+                    color="#5f5e5a")
+    figure.tight_layout(rect=(0, (0.02 + 0.03 * len(notes)) * text_scale, 1, 1))
     return figure
 
 

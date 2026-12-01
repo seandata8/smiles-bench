@@ -220,7 +220,11 @@ def plot_groups(groups, path):
         tier_of=group_of,
         group_labels={name: name for name in group_of.values()},
         group_order=[f"Group {number}" for number in range(len(groups), 0, -1)],
-        height=7.3,
+        height=8.6,
+        text_scale=1.3,  # the chart is shown small on the page (the website's graphical abstract and Figure 7)
+        # the costs and legend as large as they can be without running into their neighbours; the scores and the
+        # models' names 10% above their usual size
+        text_scales={"cost": 1.12, "legend": 1.12, "score": 1.1, "names": 1.1},
         score_marks={model: "*" for model in pooled["model"] if model not in three and model not in WITHDRAWN},
         extra_notes=["* Grok ignored the token limit, so it was run only once."],
     ).savefig(path, dpi=150, transparent=True)
