@@ -189,21 +189,22 @@ figcaption.quarto-float-caption { color: #3a3a3a !important; font-size: 1rem; }
 /* Cross-references (Table 1, Figure 3, ...): no underline, like the citations (the theme underlines every link) */
 a.quarto-xref { text-decoration: none; }
 
-/* Table 1's caption: left-justified (the theme centres it) */
-#tbl-related figcaption { text-align: left; }
+/* Every numbered table, by default:
+   - columns only as wide as their contents (the theme stretches tables to the full width, and Quarto writes a fixed
+     % width on each column), with the table centred on the page;
+   - the caption as wide as the table and centred with it, its text left-justified (the theme centres the text): the
+     figure is laid out as a table and the caption as its caption, so the caption wraps at the table's width;
+   - a transparent background, so the page's beige shows through (the theme fills table cells with white). */
+.quarto-figure > figure.quarto-float-tbl { display: table; width: auto; margin-left: auto; margin-right: auto; }
+.quarto-figure > figure.quarto-float-tbl > figcaption.quarto-float-caption { display: table-caption; caption-side: top; text-align: left; }
+figure.quarto-float-tbl table { width: auto; margin-left: auto; margin-right: auto; --bs-table-bg: transparent; background: transparent; }
+figure.quarto-float-tbl col { width: auto !important; }
 
-/* Table 1: transparent background, so the page's beige shows through (the theme fills table cells with white) */
-#tbl-related table { --bs-table-bg: transparent; background: transparent; }
-
-/* Table 1: columns only as wide as their contents (the theme stretches tables to the full width), centred on the page */
-#tbl-related table { width: auto; margin-left: auto; margin-right: auto; }
-#tbl-related col { width: auto !important; }  /* Quarto writes a fixed 14% width on each column */
+/* Table 1 (ticks and crosses): a little more room between its narrow columns */
 #tbl-related th, #tbl-related td { padding-left: 0.9rem; padding-right: 0.9rem; }
 
-/* Table 2 (the ten questions): left-aligned, with the same transparent background and left caption as Table 1 */
-#tbl-questions figcaption, #tbl-mass figcaption, #tbl-atoms figcaption, #tbl-bonds figcaption, #tbl-rings figcaption, #tbl-chirality figcaption { text-align: left; }
-#tbl-questions table, #tbl-mass table, #tbl-atoms table, #tbl-bonds table, #tbl-rings table, #tbl-chirality table { --bs-table-bg: transparent; background: transparent; }
-#tbl-questions th, #tbl-questions td, #tbl-mass th, #tbl-mass td, #tbl-atoms th, #tbl-atoms td, #tbl-bonds th, #tbl-bonds td, #tbl-rings th, #tbl-rings td, #tbl-chirality th, #tbl-chirality td { text-align: left; }
+/* The tables of text (the ten questions, each test's molecules, the SMILES forms): cells left-aligned */
+#tbl-questions th, #tbl-questions td, #tbl-mass th, #tbl-mass td, #tbl-atoms th, #tbl-atoms td, #tbl-bonds th, #tbl-bonds td, #tbl-rings th, #tbl-rings td, #tbl-chirality th, #tbl-chirality td, #tbl-forms th, #tbl-forms td { text-align: left; }
 
 /* The molecules chart: 80% wide (set in index.qmd), centred (the page grid ignores fig-align) */
 #fig-molecules img, #fig-bortezomib-spectrum img { display: block; margin-left: auto; margin-right: auto; }
@@ -224,3 +225,6 @@ a.jump:hover { color: #2a78d6; }
 #fig-results-chirality img { display: block; margin-left: auto; margin-right: auto; }
 #fig-results-shared figcaption, #fig-results-mass figcaption, #fig-results-atoms figcaption, #fig-results-bonds figcaption, #fig-results-rings figcaption,
 #fig-results-chirality figcaption { max-width: 799px; margin-left: auto; margin-right: auto; }
+
+/* The SMILES in the forms table: plain dark type, without the theme's purple code colour and tinted background */
+#tbl-forms code { color: #1a1a1a; background: none; padding: 0; }
