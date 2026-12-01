@@ -40,7 +40,7 @@
 # Saves data/02-analysis_data/python_tools.csv ("given" as JSON: a number or true/false); the charts are drawn from it
 # by scripts/20-plot_python_tools.py. Takes about 2.5 minutes, mostly the largest-ring tools that run out of time.
 #
-#   uv run scripts/19-test_python_tools.py
+#   uv run scripts/19-run_python_tools.py
 
 import json
 import subprocess

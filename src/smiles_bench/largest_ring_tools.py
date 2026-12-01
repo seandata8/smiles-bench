@@ -1,6 +1,6 @@
 #### Preamble ####
 # Purpose: The largest ring of a molecule by existing tools, one tool and one SMILES per run, so that
-#          scripts/19-test_python_tools.py can stop a run that takes too long (a cycle search inside Python or Java
+#          scripts/19-run_python_tools.py can stop a run that takes too long (a cycle search inside Python or Java
 #          cannot be interrupted from the same process)
 # Author: Sean Murphy
 # Date: 27 November 2026

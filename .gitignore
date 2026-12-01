@@ -72,5 +72,5 @@ other/literature/*.pdf
 website/_site/
 website/.quarto/
 
-# CDK jar, downloaded by scripts/19-test_python_tools.py
+# CDK jar, downloaded by scripts/19-run_python_tools.py
 other/java/
