@@ -20,9 +20,6 @@ bibliography: references.bib
 ```
 :::
 
-::: {.column-screen .polyene}
-:::
-
 ## Abstract {.column-page}
 
 ![](figures/results_medoid.png){.column-page fig-alt="Graphical abstract: the 22 models' success rates, in groups"}

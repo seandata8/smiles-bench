@@ -40,17 +40,6 @@ body { background: #fbf6e6; }
 .title-band { background: #f0e6c8; padding: 1.75rem 1rem 1rem; }
 .element-title { margin-top: 0; }
 
-/* Divider under the title: a long chain of carbons with alternating single and double bonds (a polyene), drawn as
-   a skeletal formula. One tile holds one single bond and one double bond, and repeats across 80% of the page. */
-.polyene {
-  width: 80%;
-  height: 12px;
-  margin: 12px auto 2rem;
-  background-size: 20px 12px;
-  background-repeat: repeat-x;
-  background-position: center;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='24'%3E%3Cg stroke='%23555' stroke-width='1.5' stroke-linecap='round' fill='none'%3E%3Cpath d='M0 18 L20 6 L40 18'/%3E%3Cpath d='M21 11.2 L35 19.6'/%3E%3C/g%3E%3C/svg%3E");
-}
 @media (max-width: 600px) {
   .element { width: 50px; height: 50px; }
   .element .symbol { font-size: 1.38rem; }
@@ -243,3 +232,22 @@ a.jump:hover { color: #2a78d6; }
 
 /* The abstract's text indented on both sides, as in a paper */
 .abstract-text { margin-left: 3em; margin-right: 3em; }
+
+/* The bar of section links under the title band (section-bar.html): the title band's colour, kept at the top of the
+   window while the page scrolls; a section with sub-sections opens a drop-down of them on hover (or keyboard focus) */
+.section-bar { position: sticky; top: 0; z-index: 1100 !important; background: #f0e6c8;
+  border-top: 1px solid #d9cfb4; border-bottom: 1px solid #d9cfb4; margin-bottom: 1rem; }
+/* (z-index with !important: the theme gives every full-width block z-index 998 !important, which would leave the
+   bar level with the sections, so they would be drawn over it as they scroll under it) */
+.section-bar ul { list-style: none; margin: 0; padding: 0; }
+.section-bar > ul { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 1.75rem; }
+.section-bar li { position: relative; }
+.section-bar a { display: block; padding: 0.55rem 0.2rem; color: #1a1a1a; text-decoration: none; font-size: 0.95rem; }
+.section-bar a:hover { color: #2a78d6; }
+.section-bar .has-sub > a::after { content: " ▾"; font-size: 0.75rem; color: #6b6b6b; }
+.section-bar .sub { display: none; position: absolute; top: 100%; left: -0.6rem; min-width: 15rem; padding: 0.35rem 0;
+  background: #fbf6e6; border: 1px solid #d9cfb4; border-radius: 6px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); }
+.section-bar li:hover > .sub, .section-bar li:focus-within > .sub { display: block; }
+.section-bar .sub a { padding: 0.3rem 0.9rem; font-size: 0.9rem; white-space: nowrap; }
+/* A jump to a section stops below the bar, not under it */
+html { scroll-padding-top: 3rem; }

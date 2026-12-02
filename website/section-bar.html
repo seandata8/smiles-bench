@@ -1,0 +1,42 @@
+<!-- A bar of links to the page's sections, under the title band, that stays at the top of the window while the page
+     scrolls. It is built from the page's own headings (each ## section, with its ### sub-sections in a drop-down), so
+     it stays right when a heading changes. -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const title = (heading) => {  // a heading's text, without the anchor link Quarto adds to it
+    const copy = heading.cloneNode(true);
+    copy.querySelectorAll(".anchorjs-link").forEach((anchor) => anchor.remove());
+    return copy.textContent.trim();
+  };
+  const link = (section) => {
+    const a = document.createElement("a");
+    a.href = "#" + section.id;
+    a.textContent = title(section.querySelector("h2, h3"));
+    return a;
+  };
+  const bar = document.createElement("nav");
+  bar.className = "section-bar column-screen";
+  bar.setAttribute("aria-label", "Sections");
+  const list = document.createElement("ul");
+  document.querySelectorAll("section.level2").forEach(function (section) {
+    const item = document.createElement("li");
+    item.appendChild(link(section));
+    const subsections = section.querySelectorAll(":scope > section.level3");
+    if (subsections.length) {
+      item.classList.add("has-sub");
+      const sub = document.createElement("ul");
+      sub.className = "sub";
+      subsections.forEach(function (subsection) {
+        const subItem = document.createElement("li");
+        subItem.appendChild(link(subsection));
+        sub.appendChild(subItem);
+      });
+      item.appendChild(sub);
+    }
+    list.appendChild(item);
+  });
+  bar.appendChild(list);
+  const band = document.querySelector(".title-band");  // under the title
+  band.parentNode.insertBefore(bar, band.nextSibling);
+});
+</script>
