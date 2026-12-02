@@ -40,7 +40,9 @@ CHARTS = {  # question: (title, file)
     "largest_ring": ("Largest ring: 10 molecules × 3 SMILES forms", "python_tools_rings.png"),
 }
 
+LEFT_OUT = ["IsoSpecPy\n(binned)"]  # asked (scripts/19), but not drawn: a variant of IsoSpecPy that adds nothing
 tools = (read_with_canary(paths.ANALYSIS_DATA / "python_tools.csv")
+         .filter(~pl.col("tool").is_in(LEFT_OUT))
          .group_by("question", "tool", maintain_order=True).agg(correct=pl.col("correct").sum(), asked=pl.len())
          .with_columns(first_choice=pl.col("tool").is_in(RDKIT_FIRST_CHOICE))
          .with_columns(color=pl.when("first_choice").then(pl.lit(RDKIT_COLOR)).otherwise(pl.lit(BAR_COLOR)))
