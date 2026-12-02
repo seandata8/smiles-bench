@@ -215,7 +215,7 @@ DISPLAY_NAMES = {
     "nvidia/nemotron-3.5-super-vl:free": "Nemotron 3.5",
     "baidu/ernie-5.5-flash-preview:free": "ERNIE 5.5",
     "recursive/flint-v1.0:free": "Flint 1.0",
-    "dots-studio/dots-3-note-preview:free": "dots-3",
+    "dots-studio/dots-3-note-preview:free": "Dots-3",
     "mistralai/mistral-medium-3-5": "Mistral Medium 3.5",
     "minimax/minimax-m3": "MiniMax M3",
     "cohere/north-mini-code:free": "North Mini",
