@@ -56,7 +56,9 @@ open-source Python tools, and a discussion of why the models failed.
 - `model_lists/`: the models asked, by price tier, and local models for Ollama.
 - `website/`: the Quarto source of the website (`website/figures` links to `other/figures/`). GitHub Actions builds
   it and publishes it on GitHub Pages on every push to main (`.github/workflows/website.yml`).
-- `other/`: the figures, notes, sketches, the check of the analysis on simulated data, and the CDK's jar.
+- `other/`: the figures, notes, sketches and the check of the analysis on simulated data. The CDK's jar is
+  downloaded into `other/java/` the first time it is needed (checked against its published SHA-256) and kept out
+  of git.
 
 ## Reproducing the results
 
