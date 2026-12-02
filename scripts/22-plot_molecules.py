@@ -1,6 +1,6 @@
 #### Preamble ####
 # Purpose: The benchmark's molecules for the website's Molecules section: one block per molecule in each test,
-#          coloured by kind (natural product derivative, marketed drug derivative or novel)
+#          coloured by kind (natural product derivative, marketed drug derivative or new)
 # Author: Sean Murphy
 # Date: 30 November 2026
 # Pre-requisites: the molecule list, data/01-raw_data/molecule_tests.csv
