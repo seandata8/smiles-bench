@@ -4,7 +4,7 @@
 # Author: Sean Murphy
 # Date: 2 December 2026
 # Pre-requisites: uv sync; Java installed (the CDK, in scripts/19-run_python_tools.py). With --drawings, also Google
-#                 Chrome (macOS) and an internet connection, for the 3D pictures. With --website, Quarto.
+#                 Chrome (paths.CHROME) and an internet connection, for the 3D pictures. With --website, Quarto.
 # Runs each script in RESULTS in order, stopping at the first that fails. The models' replies are not asked again:
 # that costs money, needs an OpenRouter key and would not give the same replies (see the README, "Asking the models
 # again"). Some steps are slow: the paired permutation tests (scripts/07) and the Python tools' ring searches, each

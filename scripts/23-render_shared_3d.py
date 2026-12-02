@@ -6,8 +6,8 @@
 # Author: Sean Murphy
 # Date: 30 November 2026
 # Pre-requisites: the molecule list, data/01-raw_data/molecule_tests.csv; a 3D model of daptomycin (PubChem CID
-#                 21585658) in data/01-raw_data/structures/website/; Google Chrome (macOS) and an internet connection
-#                 (3Dmol.js loads from a CDN)
+#                 21585658) in data/01-raw_data/structures/website/; Google Chrome (paths.CHROME) and an internet
+#                 connection (3Dmol.js loads from a CDN)
 #
 # Drawn as scripts/15-render_maitotoxin_3d.py draws maitotoxin: blue clouds on what was added, red where something
 # was removed, and purple on a ring that was changed; same colours, cloud size and page background. Each change is
@@ -58,7 +58,7 @@ PAGE = "#fbf6e6"  # the page's background (website/styles.css): see-through clou
 CLOUD = {"radius": 1.1, "opacity": 0.6}  # as in scripts/14-render_3d.py
 GROUP_MARGIN = 0.5  # A: a group's one cloud reaches this far past its furthest atom
 JS = "https://cdnjs.cloudflare.com/ajax/libs/3Dmol/2.4.2/3Dmol-min.js"
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"  # headless, to draw the picture (macOS)
+CHROME = paths.CHROME  # headless, to draw the picture
 VIEW = (1400, 1000)  # the drawing's size in the browser, in pixels
 SCALE = 2  # pixels per browser pixel, for a sharp picture
 DPI = 200

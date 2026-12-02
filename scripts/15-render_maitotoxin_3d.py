@@ -5,7 +5,7 @@
 # Author: Sean Murphy
 # Date: 23 November 2026
 # Pre-requisites: PubChem's maitotoxin (CID 71460273, its 2D record) as data/01-raw_data/structures/website/
-#                 maitotoxin.sdf; Google Chrome (macOS) and an internet connection (3Dmol.js loads from a CDN)
+#                 maitotoxin.sdf; Google Chrome (paths.CHROME) and an internet connection (3Dmol.js loads from a CDN)
 # The parent's 3D model is made from PubChem's 2D drawing (stretched out, as maitotoxin is usually drawn): lifted off
 # the page by its wedges and minimised locally, so it stays stretched out (a model built from scratch folds up). The
 # derivative is made from it, as in scripts/14-render_3d.py. The benzyl group and the C=C are found by pattern; the
@@ -37,7 +37,7 @@ RED, BLUE = "#f27373", "#73a8f2"  # as in the other molecules' figures
 PAGE = "#fbf6e6"  # the page's background (website/styles.css): see-through clouds need a solid background
 CLOUD = {"radius": 1.1, "opacity": 0.6}  # as in scripts/14-render_3d.py
 JS = "https://cdnjs.cloudflare.com/ajax/libs/3Dmol/2.4.2/3Dmol-min.js"
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"  # headless, to draw the picture (macOS)
+CHROME = paths.CHROME  # headless, to draw the picture
 VIEW = (1600, 1000)  # the drawing's size in the browser, in pixels
 SCALE = 2  # pixels per browser pixel, for a sharp picture
 DPI = 200
