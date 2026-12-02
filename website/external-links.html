@@ -1,10 +1,13 @@
 <!-- Links to other sites open in a new tab. Quarto's own option (link-external-newwindow) decides by comparing a link
-     with the page's address, which fails when the page is opened from disk (file://), so it is done here instead. -->
+     with the page's address, which fails when the page is opened from disk (file://), so it is done here instead.
+     It waits for the whole page to load, as the footer (with its GitHub link) comes after this script. -->
 <script>
-document.querySelectorAll('a[href^="http"]').forEach(function (link) {
-  if (link.hostname !== window.location.hostname) {
-    link.target = "_blank";
-    link.rel = "noopener";
-  }
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll('a[href^="http"]').forEach(function (link) {
+    if (link.hostname !== window.location.hostname) {
+      link.target = "_blank";
+      link.rel = "noopener";
+    }
+  });
 });
 </script>

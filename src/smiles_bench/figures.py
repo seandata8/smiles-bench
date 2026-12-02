@@ -366,13 +366,9 @@ def plot_overall(
     ax.set_axisbelow(True)
     ax.spines[["top", "right"]].set_visible(False)
     ax.spines[["left", "bottom"]].set_color("#8a8984")
-    if group_labels:  # a small legend of the companies, in the empty space above the lowest-scoring bars
-        for label, color in company_legend(scores["model"]).items():
-            ax.bar(0, 0, color=color, label=label)
-        ax.bar(0, 0, color=FREE_COLOR, label="Free models")
-        legend_top = 100 + (line_height if score_marks else 0)  # raised by the marks' line, clear of the low bars' marks
-        ax.legend(frameon=False, loc="upper left", bbox_to_anchor=(0.01, legend_top / top), ncol=2,
-                  fontsize=15.6 * scale["legend"], columnspacing=1.2, handletextpad=0.4)
+    company_colors = None
+    if group_labels:  # a legend of the companies, in one row of circles under the chart (placed below, with the note)
+        company_colors = {**company_legend(scores["model"]), "Free models": FREE_COLOR}
     else:  # the legend in one row above the bars, where it cannot cover a label
         ax.legend(
             title=legend_title, frameon=False, loc="lower left", bbox_to_anchor=(0, 1.02), ncol=len(TIERS),
@@ -397,7 +393,15 @@ def plot_overall(
             place, x, align = figure.transFigure, 0.01, "left"
         figure.text(x, 0.01, "\n".join(notes), ha=align, va="bottom", fontsize=14 * scale["notes"], color="#5f5e5a",
                     transform=place)
-    figure.tight_layout(rect=(0, (0.02 + 0.03 * len(notes)) * scale["notes"], 1, 1))  # room for the note
+    note_room = (0.02 + 0.03 * len(notes)) * scale["notes"]  # the share of the figure's height kept for the note
+    legend_room = 0
+    if company_colors:  # the companies' legend just above the note, in one row
+        dots = [plt.Line2D([], [], marker="o", linestyle="", markersize=14 * scale["legend"], color=color)
+                for color in company_colors.values()]
+        figure.legend(dots, list(company_colors), frameon=False, loc="lower center", bbox_to_anchor=(0.5, note_room),
+                      ncol=len(company_colors), fontsize=15.6 * scale["legend"], columnspacing=1.2, handletextpad=0.3)
+        legend_room = 0.07 * scale["legend"]
+    figure.tight_layout(rect=(0, note_room + legend_room, 1, 1))  # room for the note and the legend
     return figure
 
 

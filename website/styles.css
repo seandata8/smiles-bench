@@ -240,3 +240,10 @@ a.jump:hover { color: #2a78d6; }
 /* The footnotes at the end of the page: on the page's beige, like the rest of the page (the theme gives this end
    section, #quarto-appendix, a white background) */
 #quarto-appendix.default { background-color: transparent; }
+
+/* The footer in the title band's colour, so the page is framed the same at the top and the bottom (the theme makes it
+   white) */
+.nav-footer { background-color: #f0e6c8; }
+
+/* The abstract's text indented on both sides, as in a paper */
+.abstract-text { margin-left: 3em; margin-right: 3em; }
