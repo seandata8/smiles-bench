@@ -1,6 +1,6 @@
 # smiles-bench
 
-> **Work in progress.** A project for STA2453 Data Science Methods at the University of Toronto. The results and text are still being updated.
+A project for STA2453 Data Science Methods at the University of Toronto.
 
 **Website:** <https://seandata8.github.io/smiles-bench/>
 
