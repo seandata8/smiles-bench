@@ -232,3 +232,7 @@ a.jump:hover { color: #2a78d6; }
 /* A note inside a numbered table's figure (e.g. the lettered notes under Table 9): as wide as the table and no wider (it adds
    nothing to the figure's width, then stretches to it), just under the table, in line with the cells' text */
 .quarto-float-tbl .table-note { width: 0; min-width: 100%; margin-top: 0.25rem; margin-bottom: 0.5rem; padding-left: 0.5rem; text-align: left; }
+
+/* The benchmark card: cells left-aligned and at the top; the stage and item names in bold, kept on one line */
+#tbl-card th, #tbl-card td { text-align: left; vertical-align: top; }
+#tbl-card td:nth-child(1), #tbl-card td:nth-child(2) { font-weight: 600; white-space: nowrap; }

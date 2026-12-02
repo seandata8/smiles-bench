@@ -13,3 +13,4 @@ format:
     include-after-body:
       - bold-figure-labels.html
       - citation-links.html
+      - external-links.html
