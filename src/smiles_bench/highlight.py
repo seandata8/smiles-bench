@@ -30,7 +30,7 @@ def smiles_html(smiles, marks, ring_digits=False):
     <mark class="kind">; with ring_digits, the ring-bond digits written after a marked atom are marked with it."""
     pieces, end = [], 0
     for number, found in enumerate(ATOM.finditer(smiles)):
-        pieces.append(smiles[end:found.start()])
+        pieces.append(smiles[end : found.start()])
         text, end = found.group(), found.end()
         if number in marks:
             if ring_digits:

@@ -140,8 +140,11 @@ for k, bridge in enumerate(bridges):
         best, clearance = None, -1
         for step in range(TURNS):  # turned about the new bond to the angle that keeps it furthest from the rest
             turned = points @ rotation(axis, 2 * np.pi * step / TURNS).T + xyz[bridge]
-            gap = min(np.linalg.norm(others - turned[i], axis=1).min() for i in heavy
-                      if i not in (index[bridge], index[ester]))
+            gap = min(
+                np.linalg.norm(others - turned[i], axis=1).min()
+                for i in heavy
+                if i not in (index[bridge], index[ester])
+            )
             if gap > clearance:
                 best, clearance = turned, gap
         for original, i in index.items():

@@ -22,10 +22,10 @@ import subprocess
 import matplotlib.pyplot as plt
 import numpy as np
 import polars as pl
+from PIL import Image
 from rdkit import Chem
 from rdkit.Chem import AllChem
 from rdkit.Chem.MolStandardize import rdMolStandardize
-from PIL import Image
 from rdkit.Geometry import Point3D
 
 from smiles_bench import paths
@@ -122,9 +122,13 @@ for bond in parent_3d.GetBonds():
     stereo = bond.GetPropsAsDict().get("_MolFileBondStereo", 0)
     if stereo in (WEDGE, HASH):
         position = conformer.GetAtomPosition(bond.GetEndAtomIdx())
-        conformer.SetAtomPosition(bond.GetEndAtomIdx(), Point3D(position.x, position.y, 1.0 if stereo == WEDGE else -1.0))
+        conformer.SetAtomPosition(
+            bond.GetEndAtomIdx(), Point3D(position.x, position.y, 1.0 if stereo == WEDGE else -1.0)
+        )
 minimise(parent_3d)
-check_stereo(parent_3d, Chem.MolToSmiles(Chem.RemoveHs(Chem.MolFromMolFile(str(STRUCTURES / "website" / "maitotoxin.sdf")))))
+check_stereo(
+    parent_3d, Chem.MolToSmiles(Chem.RemoveHs(Chem.MolFromMolFile(str(STRUCTURES / "website" / "maitotoxin.sdf"))))
+)
 
 # The derivative's model: the parent's model with the changes made to it. Every other atom, hydrogens included,
 # keeps its place (so its stereo can't change); only the changed atoms, their neighbours and their hydrogens are
@@ -168,8 +172,12 @@ for bond in mol.GetBonds():
 for atom in edited.GetAtoms():
     if atom.GetSymbol() == "O" and atom.GetFormalCharge() == -1:
         atom.SetFormalCharge(0)
-changed_parent = {in_parent[alkene[0]], in_parent[alkene[1]], alcohol_o,
-                  next(n.GetIdx() for n in parent_3d.GetAtomWithIdx(removed_o_parent).GetNeighbors() if n.GetSymbol() == "C")}
+changed_parent = {
+    in_parent[alkene[0]],
+    in_parent[alkene[1]],
+    alcohol_o,
+    next(n.GetIdx() for n in parent_3d.GetAtomWithIdx(removed_o_parent).GetNeighbors() if n.GetSymbol() == "C"),
+}
 for atom in sorted(gone, reverse=True):
     edited.RemoveAtom(atom)
 model = edited.GetMol()
@@ -177,10 +185,20 @@ for atom in model.GetAtoms():
     atom.SetNoImplicit(False)
 Chem.SanitizeMol(model)
 model = Chem.AddHs(model, addCoords=True)  # the H's the changes need: the sulfates' OH, the carbon that lost its OH
-changed = {a.GetIdx() for a in model.GetAtoms()
-           if not a.HasProp("parent") and a.GetSymbol() != "H" or a.HasProp("parent") and a.GetIntProp("parent") in changed_parent}
+changed = {
+    a.GetIdx()
+    for a in model.GetAtoms()
+    if not a.HasProp("parent")
+    and a.GetSymbol() != "H"
+    or a.HasProp("parent")
+    and a.GetIntProp("parent") in changed_parent
+}
 free = changed | {n.GetIdx() for a in changed for n in model.GetAtomWithIdx(a).GetNeighbors()}
-free |= {a.GetIdx() for a in model.GetAtoms() if a.GetSymbol() == "H" and (not a.HasProp("parent") or a.GetNeighbors()[0].GetIdx() in free)}
+free |= {
+    a.GetIdx()
+    for a in model.GetAtoms()
+    if a.GetSymbol() == "H" and (not a.HasProp("parent") or a.GetNeighbors()[0].GetIdx() in free)
+}
 minimise(model, fixed=[a for a in range(model.GetNumAtoms()) if a not in free])
 check_stereo(model, Chem.MolToSmiles(mol))
 # The derivative's atoms in the model, for the clouds
@@ -244,8 +262,15 @@ document.getElementById("points").textContent = JSON.stringify(points.map(p => [
 html = FIGURES / f"{NAME}-3d.html"
 html.write_text(page)
 shot = FIGURES / f"{NAME}-3d-raw.png"
-chrome = [CHROME, "--headless=new", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
-          f"--window-size={VIEW[0]},{VIEW[1]}", f"--force-device-scale-factor={SCALE}", "--virtual-time-budget=10000"]
+chrome = [
+    CHROME,
+    "--headless=new",
+    "--use-angle=swiftshader",
+    "--enable-unsafe-swiftshader",
+    f"--window-size={VIEW[0]},{VIEW[1]}",
+    f"--force-device-scale-factor={SCALE}",
+    "--virtual-time-budget=10000",
+]
 subprocess.run(chrome + [f"--screenshot={shot}", html.as_uri()], check=True, capture_output=True)
 dom = subprocess.run(chrome + ["--dump-dom", html.as_uri()], check=True, capture_output=True, text=True).stdout
 points = SCALE * np.array(json.loads(dom.split('<pre id="points">')[1].split("</pre>")[0]))
@@ -254,7 +279,7 @@ html.unlink()
 # Cropped to the molecule, with each label in its place (LABEL_PLACES), joined to its point by a thin line
 image = np.asarray(Image.open(shot).convert("RGB"))
 shot.unlink()
-background = np.array([int(PAGE[i:i + 2], 16) for i in (1, 3, 5)])
+background = np.array([int(PAGE[i : i + 2], 16) for i in (1, 3, 5)])
 drawn = np.argwhere(np.abs(image.astype(int) - background).sum(axis=2) > 30)
 (top, left), (bottom, right) = drawn.min(axis=0) - 20, drawn.max(axis=0) + 20
 image = image[top:bottom, left:right]
@@ -269,10 +294,17 @@ ax.axis("off")
 figure.subplots_adjust(0, 0, 1, 1)
 for (text, _, color), (x, y) in zip(labels, points):
     across, down = LABEL_PLACES[text]
-    ax.annotate(text, (x, y), xytext=(across * width, down * height), ha="center", va="center",
-                fontsize=FONT_SIZE, color="#0b0b0b",
-                bbox=dict(boxstyle="round,pad=0.4", facecolor="white", edgecolor=color, linewidth=2),
-                arrowprops=dict(arrowstyle="-", color=color, linewidth=1.5, shrinkA=0, shrinkB=4))
+    ax.annotate(
+        text,
+        (x, y),
+        xytext=(across * width, down * height),
+        ha="center",
+        va="center",
+        fontsize=FONT_SIZE,
+        color="#0b0b0b",
+        bbox={"boxstyle": "round,pad=0.4", "facecolor": "white", "edgecolor": color, "linewidth": 2},
+        arrowprops={"arrowstyle": "-", "color": color, "linewidth": 1.5, "shrinkA": 0, "shrinkB": 4},
+    )
 path = FIGURES / f"{NAME}-3d.png"
 figure.savefig(path, dpi=DPI, transparent=True)
 print(f"Saved {path.relative_to(paths.ROOT)}")

@@ -31,9 +31,11 @@ for name in MOLECULES:
     blocks[name] = Chem.MolToMolBlock(Chem.RemoveHs(model_3d(smiles)))
     print(f"{name}: built")
 
-figures = "\n".join(f'<figure><div id="{name}-3d" class="viewer-3d"></div><figcaption>{name}</figcaption></figure>'
-                    for name in MOLECULES)
-viewers = "\n".join(f"  show(\"{name}-3d\", {json.dumps(blocks[name])});" for name in MOLECULES)
+figures = "\n".join(
+    f'<figure><div id="{name}-3d" class="viewer-3d"></div><figcaption>{name}</figcaption></figure>'
+    for name in MOLECULES
+)
+viewers = "\n".join(f'  show("{name}-3d", {json.dumps(blocks[name])});' for name in MOLECULES)
 page = paths.ROOT / "website" / "hardest" / "_chirality-pair-3d.qmd"
 page.write_text(f"""```{{=html}}
 <div class="molecule-pair">

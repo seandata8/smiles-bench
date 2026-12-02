@@ -151,7 +151,9 @@ def phthalocyanine_model(mol):
     if len(match) != mol.GetNumAtoms():
         raise ValueError("the drawing is not the phthalocyanine in the SMILES")
     drawn = drawing.GetConformer().GetPositions()
-    bond = np.median([np.linalg.norm(drawn[b.GetBeginAtomIdx()] - drawn[b.GetEndAtomIdx()]) for b in drawing.GetBonds()])
+    bond = np.median(
+        [np.linalg.norm(drawn[b.GetBeginAtomIdx()] - drawn[b.GetEndAtomIdx()]) for b in drawing.GetBonds()]
+    )
     xyz = np.array([drawn[match[i]] for i in range(mol.GetNumAtoms())]) * 1.40 / bond
     silicon = next(atom for atom in mol.GetAtoms() if atom.GetSymbol() == "Si")
     si = silicon.GetIdx()
@@ -183,8 +185,11 @@ def sugammadex_model(mol):
     pointing the same way; the removed OH is left out; then hydrogens are added and the model minimised with each
     heavy atom loosely held (HELD)."""
     parent = Chem.MolFromMolFile(str(PARENT_MODELS["sugammadex-deriv"]), removeHs=False)
-    tetrazoles = [ring for ring in mol.GetRingInfo().AtomRings()
-                  if len(ring) == 5 and sum(mol.GetAtomWithIdx(a).GetSymbol() == "N" for a in ring) == 4]
+    tetrazoles = [
+        ring
+        for ring in mol.GetRingInfo().AtomRings()
+        if len(ring) == 5 and sum(mol.GetAtomWithIdx(a).GetSymbol() == "N" for a in ring) == 4
+    ]
     new = {a for ring in tetrazoles for a in ring if mol.GetAtomWithIdx(a).GetSymbol() == "N"}
     shared = Chem.RWMol(mol)  # the derivative without its tetrazoles' N: every atom left is in sugammadex
     for atom in shared.GetAtoms():
@@ -203,8 +208,9 @@ def sugammadex_model(mol):
     for ring in tetrazoles:
         start = next(i for i, a in enumerate(ring) if mol.GetAtomWithIdx(a).GetSymbol() == "C")
         ring = ring[start:] + ring[:start]  # the ring's C first, then round the ring
-        carbon = parent.GetAtomWithIdx(match[next(i for i, a in enumerate(shared.GetAtoms())
-                                                  if a.GetIntProp("derivative") == ring[0])])
+        carbon = parent.GetAtomWithIdx(
+            match[next(i for i, a in enumerate(shared.GetAtoms()) if a.GetIntProp("derivative") == ring[0])]
+        )
         oxygens = [positions[n.GetIdx()] for n in carbon.GetNeighbors() if n.GetSymbol() == "O"]
         c = positions[carbon.GetIdx()]
         out = oxygens[0] + oxygens[1] - 2 * c  # from the C, between its two O
@@ -256,8 +262,11 @@ def daptomycin_model(mol):
     match = parent.GetSubstructMatch(reverted)
     if len(match) != reverted.GetNumAtoms():
         raise ValueError("the 3D model is not daptomycin")
-    to_parent = {atom.GetIntProp("derivative"): match[atom.GetIdx()] for atom in reverted.GetAtoms()
-                 if atom.HasProp("derivative")}
+    to_parent = {
+        atom.GetIntProp("derivative"): match[atom.GetIdx()]
+        for atom in reverted.GetAtoms()
+        if atom.HasProp("derivative")
+    }
     parent_n = next(match[a.GetIdx()] for a in reverted.GetAtoms() if not a.HasProp("derivative"))
     removed_at = parent.GetConformer().GetPositions()[parent_n]
 
@@ -290,8 +299,11 @@ def daptomycin_model(mol):
         Chem.SanitizeMol(model)
         model = Chem.AddHs(model, addCoords=True)  # the OH's H
         # Free to move: the changed atoms, the atoms within two bonds of them, and their hydrogens
-        changed = {a.GetIdx() for a in model.GetAtoms() if a.GetSymbol() != "H" and (
-            not a.HasProp("parent") or a.GetIntProp("parent") in changed_parent)}
+        changed = {
+            a.GetIdx()
+            for a in model.GetAtoms()
+            if a.GetSymbol() != "H" and (not a.HasProp("parent") or a.GetIntProp("parent") in changed_parent)
+        }
         free = set(changed)
         for _ in range(2):
             free |= {n.GetIdx() for a in free for n in model.GetAtomWithIdx(a).GetNeighbors()}
@@ -435,8 +447,15 @@ document.getElementById("points").textContent = JSON.stringify(points.map(p => [
     html = FIGURES / f"{name}-3d.html"
     html.write_text(page)
     shot = FIGURES / f"{name}-3d-raw.png"
-    chrome = [CHROME, "--headless=new", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
-              f"--window-size={VIEW[0]},{VIEW[1]}", f"--force-device-scale-factor={SCALE}", "--virtual-time-budget=10000"]
+    chrome = [
+        CHROME,
+        "--headless=new",
+        "--use-angle=swiftshader",
+        "--enable-unsafe-swiftshader",
+        f"--window-size={VIEW[0]},{VIEW[1]}",
+        f"--force-device-scale-factor={SCALE}",
+        "--virtual-time-budget=10000",
+    ]
     subprocess.run(chrome + [f"--screenshot={shot}", html.as_uri()], check=True, capture_output=True)
     dom = subprocess.run(chrome + ["--dump-dom", html.as_uri()], check=True, capture_output=True, text=True).stdout
     points = SCALE * np.array(json.loads(dom.split('<pre id="points">')[1].split("</pre>")[0])).reshape(-1, 2)
@@ -445,10 +464,10 @@ document.getElementById("points").textContent = JSON.stringify(points.map(p => [
     # Cropped to the molecule
     image = np.asarray(Image.open(shot).convert("RGB"))
     shot.unlink()
-    background = np.array([int(PAGE[i:i + 2], 16) for i in (1, 3, 5)])
+    background = np.array([int(PAGE[i : i + 2], 16) for i in (1, 3, 5)])
     drawn = np.argwhere(np.abs(image.astype(int) - background).sum(axis=2) > 30)
     (top, left), (bottom, right) = drawn.min(axis=0) - 20, drawn.max(axis=0) + 20
-    image = image[max(top, 0):bottom, max(left, 0):right]
+    image = image[max(top, 0) : bottom, max(left, 0) : right]
     points = points - [max(left, 0), max(top, 0)]
     return image, points, labels
 
@@ -469,19 +488,32 @@ def render(name):
     margin = width // 4
     figure = plt.figure(figsize=((width + 2 * margin) / DPI, (height + 2 * margin) / DPI), dpi=DPI)
     figure.patch.set_alpha(0)
-    ax = figure.add_axes((margin / (width + 2 * margin), margin / (height + 2 * margin),
-                          width / (width + 2 * margin), height / (height + 2 * margin)))
+    ax = figure.add_axes(
+        (
+            margin / (width + 2 * margin),
+            margin / (height + 2 * margin),
+            width / (width + 2 * margin),
+            height / (height + 2 * margin),
+        )
+    )
     ax.imshow(image, extent=(0, width, height, 0))
     ax.set_xlim(0, width)
     ax.set_ylim(height, 0)
     ax.axis("off")
     for (text, _, color), (x, y) in zip(labels, points):
         across, down = places[text]
-        ax.annotate(text, (x, y), xytext=(across * width, down * height), ha="center", va="center",
-                    fontsize=FONT_SIZE, color="#0b0b0b",
-                    bbox={"boxstyle": "round,pad=0.4", "facecolor": "white", "edgecolor": color, "linewidth": 2},
-                    arrowprops={"arrowstyle": "-", "color": color, "linewidth": 1.5, "shrinkA": 0, "shrinkB": 4},
-                    annotation_clip=False)
+        ax.annotate(
+            text,
+            (x, y),
+            xytext=(across * width, down * height),
+            ha="center",
+            va="center",
+            fontsize=FONT_SIZE,
+            color="#0b0b0b",
+            bbox={"boxstyle": "round,pad=0.4", "facecolor": "white", "edgecolor": color, "linewidth": 2},
+            arrowprops={"arrowstyle": "-", "color": color, "linewidth": 1.5, "shrinkA": 0, "shrinkB": 4},
+            annotation_clip=False,
+        )
     path = FIGURES / f"{name}-3d.png"
     figure.savefig(path, dpi=DPI, transparent=True)
     plt.close(figure)
@@ -499,8 +531,10 @@ def place_labels(name):
     base = FIGURES / f"{name}-labels-base.png"
     Image.fromarray(image).save(base)
     places = label_places(name)
-    marks = [{"text": text, "color": color, "x": float(x), "y": float(y), "place": list(places[text])}
-             for (text, _, color), (x, y) in zip(labels, points)]
+    marks = [
+        {"text": text, "color": color, "x": float(x), "y": float(y), "place": list(places[text])}
+        for (text, _, color), (x, y) in zip(labels, points)
+    ]
     points_px = DPI / 72  # picture pixels per point (matplotlib draws text and lines in points)
     page = f"""<html><head><title>{name}: place the labels</title><style>
 body {{ margin: 0; background: {PAGE}; font-family: sans-serif; }}
@@ -574,7 +608,9 @@ document.getElementById("save").onclick = () => {{
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--choose", choices=list(CHANGES), help="open this molecule in Chrome to choose its view")
-parser.add_argument("--labels", choices=list(CHANGES), help="open this molecule's picture in Chrome to place its labels")
+parser.add_argument(
+    "--labels", choices=list(CHANGES), help="open this molecule's picture in Chrome to place its labels"
+)
 args = parser.parse_args()
 if args.choose:
     choose(args.choose)

@@ -79,4 +79,6 @@ groups = (
 groups.write_csv(paths.ANALYSIS_DATA / "batch_groups.csv", float_precision=1)
 with pl.Config(tbl_rows=-1, fmt_str_lengths=30, float_precision=0):
     print(groups)
-print(f"Saved {groups.height} molecule-tests in {groups['group'].max()} groups to data/02-analysis_data/batch_groups.csv")
+print(
+    f"Saved {groups.height} molecule-tests in {groups['group'].max()} groups to data/02-analysis_data/batch_groups.csv"
+)

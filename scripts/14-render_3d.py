@@ -34,9 +34,11 @@ MOLECULES = {
     "vancomycin-deriv": (
         "Vancomycin",
         # From PubChem (CID 14969)
-        "C[C@H]1[C@H]([C@@](C[C@@H](O1)O[C@@H]2[C@H]([C@@H]([C@H](O[C@H]2OC3=C4C=C5C=C3OC6=C(C=C(C=C6)[C@H]([C@H](C(=O)"
-        "N[C@H](C(=O)N[C@H]5C(=O)N[C@@H]7C8=CC(=C(C=C8)O)C9=C(C=C(C=C9O)O)[C@H](NC(=O)[C@H]([C@@H](C1=CC(=C(O4)C=C1)Cl)"
-        "O)NC7=O)C(=O)O)CC(=O)N)NC(=O)[C@@H](CC(C)C)NC)O)Cl)CO)O)O)(C)N)O",
+        (
+            "C[C@H]1[C@H]([C@@](C[C@@H](O1)O[C@@H]2[C@H]([C@@H]([C@H](O[C@H]2OC3=C4C=C5C=C3OC6=C(C=C(C=C6)[C@H]([C@H](C(=O)"
+            "N[C@H](C(=O)N[C@H]5C(=O)N[C@@H]7C8=CC(=C(C=C8)O)C9=C(C=C(C=C9O)O)[C@H](NC(=O)[C@H]([C@@H](C1=CC(=C(O4)C=C1)Cl)"
+            "O)NC7=O)C(=O)O)CC(=O)N)NC(=O)[C@@H](CC(C)C)NC)O)Cl)CO)O)O)(C)N)O"
+        ),
         [
             ("C(=O)N[C@@H](CC(N)=O)C(=O)", "C(=O)[C@@H](CC(NC)=O)C(=O)"),  # backbone NH removed; N-methyl amide
             ("(N)[C@H](O)[C@H](C)O2", "(N)C[C@H](C)O2"),  # vancosamine 4-OH removed
@@ -46,9 +48,11 @@ MOLECULES = {
     "calicheamicin-deriv": (
         "Calicheamicin",
         # From PubChem (CID 10953353)
-        "CCN[C@H]1CO[C@H](C[C@@H]1OC)O[C@@H]2[C@H]([C@@H]([C@H](O[C@H]2O[C@H]3C#C/C=C\\C#C[C@@]\\4(CC(=O)C(=C3/C4=C\\"
-        "CSSSC)NC(=O)OC)O)C)NO[C@H]5C[C@@H]([C@@H]([C@H](O5)C)SC(=O)C6=C(C(=C(C(=C6OC)OC)O[C@H]7[C@@H]([C@@H]([C@H]"
-        "([C@@H](O7)C)O)OC)O)I)C)O)O",
+        (
+            "CCN[C@H]1CO[C@H](C[C@@H]1OC)O[C@@H]2[C@H]([C@@H]([C@H](O[C@H]2O[C@H]3C#C/C=C\\C#C[C@@]\\4(CC(=O)C(=C3/C4=C\\"
+            "CSSSC)NC(=O)OC)O)C)NO[C@H]5C[C@@H]([C@@H]([C@H](O5)C)SC(=O)C6=C(C(=C(C(=C6OC)OC)O[C@H]7[C@@H]([C@@H]([C@H]"
+            "([C@@H](O7)C)O)OC)O)I)C)O)O"
+        ),
         [
             ("CCN[C@H]1", "CN[C@H]1"),  # N-ethyl to N-methyl
             ("C#C[C@]4(O)", "C#C[C@@]4(O)"),  # a centre inverted in the benchmark's molecule (not intended; not shown)
@@ -61,9 +65,11 @@ MOLECULES = {
         "Cyanocobalamin (vitamin B12)",
         # Written as one molecule, as the benchmark's derivative is (Co bonded to the cyanide C and the five N); the
         # same atoms and bonds as PubChem's (CID 166596686, in three pieces)
-        "CC1=C2[C@@H](CCC(N)=O)[C@](C)(CC(N)=O)[C@]3(C)[C@H]4[C@H](CC(N)=O)[C@@]5(C)CCC(=O)NC[C@@H](C)OP(=O)([O-])O"
-        "[C@H]6[C@@H](O)[C@H](O[C@@H]6CO)n6c[n+](c7cc(C)c(C)cc76)[Co-3]67([C]#N)([N]23)[N+]2=C(C=C3[C@@H](CCC(N)=O)"
-        "[C@](C)(CC(N)=O)C1=[N+]36)C(C)(C)[C@H](CCC(N)=O)C2=C(C)C5=[N+]47",
+        (
+            "CC1=C2[C@@H](CCC(N)=O)[C@](C)(CC(N)=O)[C@]3(C)[C@H]4[C@H](CC(N)=O)[C@@]5(C)CCC(=O)NC[C@@H](C)OP(=O)([O-])O"
+            "[C@H]6[C@@H](O)[C@H](O[C@@H]6CO)n6c[n+](c7cc(C)c(C)cc76)[Co-3]67([C]#N)([N]23)[N+]2=C(C=C3[C@@H](CCC(N)=O)"
+            "[C@](C)(CC(N)=O)C1=[N+]36)C(C)(C)[C@H](CCC(N)=O)C2=C(C)C5=[N+]47"
+        ),
         [
             ("CC1=C2[C@@H](CCC(N)=O)", "CC1=C2[C@@H](CNC(C)=O)"),  # a propionamide to an acetamidomethyl
             ("[C@@]5(C)CCC(=O)NC", "[C@@]5(C)CC(=O)NC"),  # the side chain to the aminopropanol one CH2 shorter
@@ -99,17 +105,23 @@ def compare(parent, mol, matching):
             matched = [n.GetIdx() for n in atom.GetNeighbors() if n.GetIdx() in twin]
             if atom.GetIdx() in twin or not matched:
                 continue
-            options = sorted((parent.GetAtomWithIdx(r).GetSymbol() != atom.GetSymbol(), r)
-                             for r in range(parent.GetNumAtoms())
-                             if r not in twin.values() and parent.GetBondBetweenAtoms(r, twin[matched[0]]))
+            options = sorted(
+                (parent.GetAtomWithIdx(r).GetSymbol() != atom.GetSymbol(), r)
+                for r in range(parent.GetNumAtoms())
+                if r not in twin.values() and parent.GetBondBetweenAtoms(r, twin[matched[0]])
+            )
             if options:
                 twin[atom.GetIdx()] = options[0][1]
                 extended = True
     removed = [a.GetIdx() for a in parent.GetAtoms() if a.GetIdx() not in twin.values()]
     added = [a.GetIdx() for a in mol.GetAtoms() if a.GetIdx() not in twin]
-    new_bonds = [(b.GetBeginAtomIdx(), b.GetEndAtomIdx()) for b in mol.GetBonds()
-                 if b.GetBeginAtomIdx() in twin and b.GetEndAtomIdx() in twin
-                 and parent.GetBondBetweenAtoms(twin[b.GetBeginAtomIdx()], twin[b.GetEndAtomIdx()]) is None]
+    new_bonds = [
+        (b.GetBeginAtomIdx(), b.GetEndAtomIdx())
+        for b in mol.GetBonds()
+        if b.GetBeginAtomIdx() in twin
+        and b.GetEndAtomIdx() in twin
+        and parent.GetBondBetweenAtoms(twin[b.GetBeginAtomIdx()], twin[b.GetEndAtomIdx()]) is None
+    ]
     swapped = [m for m, p in twin.items() if mol.GetAtomWithIdx(m).GetSymbol() != parent.GetAtomWithIdx(p).GetSymbol()]
     return twin, removed, added, swapped, new_bonds
 
@@ -133,8 +145,11 @@ def make_derivative(mol, parent, parent_3d, twin, removed, added, new_bonds):
             if m in stands_for or not neighbours:
                 continue
             element = mol.GetAtomWithIdx(m).GetSymbol()
-            choices = sorted((parent.GetAtomWithIdx(r).GetSymbol() != element, r)
-                             for r in unused if parent.GetBondBetweenAtoms(r, stands_for[neighbours[0]]))
+            choices = sorted(
+                (parent.GetAtomWithIdx(r).GetSymbol() != element, r)
+                for r in unused
+                if parent.GetBondBetweenAtoms(r, stands_for[neighbours[0]])
+            )
             if choices:
                 r = choices[0][1]
                 unused.discard(r)
@@ -151,9 +166,16 @@ def make_derivative(mol, parent, parent_3d, twin, removed, added, new_bonds):
         print("Derivative from the parent's model: no force field (MMFF has no parameters), left as placed")
         return mol_3d
     bonded = {a for bond in new_bonds for a in bond}
-    changed = set(added) | bonded | {m for m, p in twin.items()  # common atoms bonded to a removed or added atom
-                                     if any(n.GetIdx() in removed for n in parent.GetAtomWithIdx(p).GetNeighbors())
-                                     or any(n.GetIdx() in added for n in mol.GetAtomWithIdx(m).GetNeighbors())}
+    changed = (
+        set(added)
+        | bonded
+        | {
+            m
+            for m, p in twin.items()  # common atoms bonded to a removed or added atom
+            if any(n.GetIdx() in removed for n in parent.GetAtomWithIdx(p).GetNeighbors())
+            or any(n.GetIdx() in added for n in mol.GetAtomWithIdx(m).GetNeighbors())
+        }
+    )
     free = changed | {n.GetIdx() for a in bonded for n in mol.GetAtomWithIdx(a).GetNeighbors()}
     free |= {a.GetIdx() for a in mol_3d.GetAtoms() if a.GetSymbol() == "H" and a.GetNeighbors()[0].GetIdx() in free}
     field = AllChem.MMFFGetMoleculeForceField(mol_3d, AllChem.MMFFGetMoleculeProperties(mol_3d))
@@ -172,14 +194,18 @@ def page(name, parent_name, parent_smiles, shown_smiles, parent_3d, mol_3d, twin
     parent_xyz = parent_3d.GetConformer().GetPositions()
     # Clouds, drawn as shapes (3Dmol shows those see-through): removed red, added blue, swapped purple on both sides;
     # a new bond has its own cloud, along it
-    parent_clouds = ([[list(parent_xyz[a]), RED] for a in removed]
-                     + [[list(parent_xyz[twin[a]]), PURPLE] for a in swapped])
+    parent_clouds = [[list(parent_xyz[a]), RED] for a in removed] + [
+        [list(parent_xyz[twin[a]]), PURPLE] for a in swapped
+    ]
     clouds = [[list(xyz[a]), BLUE] for a in added] + [[list(xyz[a]), PURPLE] for a in swapped]
     parent_html = smiles_html(parent_smiles, {a: "removed" for a in removed} | {twin[a]: "swapped" for a in swapped})
     # In the SMILES, a new bond's atoms are marked (with their ring-bond digits, when the bond closes a ring)
     bond_atoms = {a: "added" for bond in new_bonds for a in bond}
-    shown_html = smiles_html(shown_smiles, {a: "added" for a in added} | {a: "swapped" for a in swapped} | bond_atoms,
-                             ring_digits=bool(new_bonds))
+    shown_html = smiles_html(
+        shown_smiles,
+        {a: "added" for a in added} | {a: "swapped" for a in swapped} | bond_atoms,
+        ring_digits=bool(new_bonds),
+    )
     return f"""```{{=html}}
 <div class="molecule-pair">
 <figure><div id="{name}-3d-parent" class="viewer-3d"></div><figcaption>{parent_name}</figcaption>
@@ -225,14 +251,19 @@ for name, (parent_name, parent_input, edits, matching) in MOLECULES.items():
     shown_smiles = edited_smiles(parent_smiles, edits, smiles)
     parent, mol = Chem.MolFromSmiles(parent_smiles), Chem.MolFromSmiles(shown_smiles)  # atoms in the SMILES' order
     twin, removed, added, swapped, new_bonds = compare(parent, mol, matching)
-    print(f"removed {[parent.GetAtomWithIdx(a).GetSymbol() for a in removed]}, added "
-          f"{[mol.GetAtomWithIdx(a).GetSymbol() for a in added]}, swapped "
-          f"{[parent.GetAtomWithIdx(twin[a]).GetSymbol() + '>' + mol.GetAtomWithIdx(a).GetSymbol() for a in swapped]}, new bonds "
-          f"{[mol.GetAtomWithIdx(a).GetSymbol() + '-' + mol.GetAtomWithIdx(b).GetSymbol() for a, b in new_bonds]}")
+    print(
+        f"removed {[parent.GetAtomWithIdx(a).GetSymbol() for a in removed]}, added "
+        f"{[mol.GetAtomWithIdx(a).GetSymbol() for a in added]}, swapped "
+        f"{[parent.GetAtomWithIdx(twin[a]).GetSymbol() + '>' + mol.GetAtomWithIdx(a).GetSymbol() for a in swapped]}, new bonds "
+        f"{[mol.GetAtomWithIdx(a).GetSymbol() + '-' + mol.GetAtomWithIdx(b).GetSymbol() for a, b in new_bonds]}"
+    )
     # Heavy atoms keep their SMILES order in the models (model_3d adds the hydrogens after them)
     parent_3d = model_3d(parent_smiles)
     mol_3d = make_derivative(mol, parent, parent_3d, twin, removed, added, new_bonds)
     path = paths.ROOT / "website" / "hardest" / f"_{name}-3d.qmd"
-    path.write_text(page(name, parent_name, parent_smiles, shown_smiles, parent_3d, mol_3d, twin, removed, added,
-                         swapped, new_bonds))
+    path.write_text(
+        page(
+            name, parent_name, parent_smiles, shown_smiles, parent_3d, mol_3d, twin, removed, added, swapped, new_bonds
+        )
+    )
     print(f"Saved {path.relative_to(paths.ROOT)}")

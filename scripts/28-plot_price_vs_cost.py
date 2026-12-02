@@ -79,17 +79,19 @@ table.write_csv(paths.ANALYSIS_DATA / "price_vs_cost.csv")
 price, cost = table["price"].to_numpy(), table["cost"].to_numpy()
 r_dollars, p_dollars = pearsonr(price, cost)
 r_logs, p_logs = pearsonr(np.log10(price), np.log10(cost))
-print(f"Pearson r: {r_dollars:.2f} on the dollar values (p = {p_dollars:.2f}), {r_logs:.2f} on their logarithms "
-      f"(p = {p_logs:.2f}); n = {table.height}; R-squared of the line through the logarithms {r_logs ** 2:.3f}")
+print(
+    f"Pearson r: {r_dollars:.2f} on the dollar values (p = {p_dollars:.2f}), {r_logs:.2f} on their logarithms "
+    f"(p = {p_logs:.2f}); n = {table.height}; R-squared of the line through the logarithms {r_logs**2:.3f}"
+)
 
 figure, ax = plt.subplots(figsize=(9, 6.6), layout="constrained")
-ax.scatter(price, cost, s=220, color=[company_color(m) for m in table["model"]], edgecolor="white", linewidth=1.2,
-           zorder=3)
+ax.scatter(
+    price, cost, s=220, color=[company_color(m) for m in table["model"]], edgecolor="white", linewidth=1.2, zorder=3
+)
 # The line of best fit, by least squares on the logarithms (a straight line on these axes)
 slope, intercept = np.polyfit(np.log10(price), np.log10(cost), 1)
 line_x = np.array([price.min(), price.max()])
-ax.plot(line_x, 10 ** (intercept + slope * np.log10(line_x)), color="#5f5e5a", linewidth=1.5, linestyle="--",
-        zorder=2)
+ax.plot(line_x, 10 ** (intercept + slope * np.log10(line_x)), color="#5f5e5a", linewidth=1.5, linestyle="--", zorder=2)
 print(f"Best fit: log10(cost) = {intercept:.2f} + {slope:.2f} log10(price)")
 ax.set_xscale("log")
 ax.set_yscale("log")
@@ -104,7 +106,15 @@ ax.grid(True, which="major", color="#e4e3df", linewidth=0.8)
 ax.set_axisbelow(True)
 ax.spines[["top", "right"]].set_visible(False)
 ax.spines[["left", "bottom"]].set_color("#8a8984")
-ax.text(0.03, 0.97, f"R$^2$ = {r_logs ** 2:.2f}", transform=ax.transAxes, ha="left", va="top", fontsize=NAME_SIZE,
-        color="#0b0b0b")
+ax.text(
+    0.03,
+    0.97,
+    f"R$^2$ = {r_logs**2:.2f}",
+    transform=ax.transAxes,
+    ha="left",
+    va="top",
+    fontsize=NAME_SIZE,
+    color="#0b0b0b",
+)
 figure.savefig(PATH, dpi=150, transparent=True)
 print(f"Saved {PATH.relative_to(paths.ROOT)}")

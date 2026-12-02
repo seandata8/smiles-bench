@@ -93,23 +93,40 @@ def bonds_among(mol, atoms):
 def pale(color, strength=0.2, background="#fffdf6"):
     """A solid colour that looks like the given one, see-through at this strength, over the explainer's background
     (solid, so that boxes around neighbouring characters can overlap without darkening)."""
-    mix = [round(strength * int(color[i:i + 2], 16) + (1 - strength) * int(background[i:i + 2], 16)) for i in (1, 3, 5)]
+    mix = [
+        round(strength * int(color[i : i + 2], 16) + (1 - strength) * int(background[i : i + 2], 16)) for i in (1, 3, 5)
+    ]
     return "#" + "".join(f"{c:02x}" for c in mix)
 
 
-def frame(caption, tokens=(), atoms=(), bonds=(), kekule_tokens=None, kekule_bonds=(), colors=None,
-          bond_colors=None, wide=False):
+def frame(
+    caption,
+    tokens=(),
+    atoms=(),
+    bonds=(),
+    kekule_tokens=None,
+    kekule_bonds=(),
+    colors=None,
+    bond_colors=None,
+    wide=False,
+):
     """One step: the caption, the characters to highlight in the aromatic SMILES (and their matches in the Kekulé one,
     unless given), the atoms and bonds to highlight in both drawings, any bonds in the Kekulé drawing only, and a colour
     for an atom or a bond (and its characters) that should not take the usual highlight colour; wide makes the bond
     highlights wider and lighter."""
     if kekule_tokens is None:
         kekule_tokens = [KEKULE_OF[i] for i in tokens]
-    return {"caption": caption, "tokens": list(tokens), "ktokens": list(kekule_tokens), "atoms": list(atoms),
-            "bonds": list(bonds), "kbonds": list(kekule_bonds),
-            "colors": {atom: [color, pale(color)] for atom, color in (colors or {}).items()},
-            "bondColors": {bond: [color, pale(color, 0.3)] for bond, color in (bond_colors or {}).items()},
-            "wide": wide}
+    return {
+        "caption": caption,
+        "tokens": list(tokens),
+        "ktokens": list(kekule_tokens),
+        "atoms": list(atoms),
+        "bonds": list(bonds),
+        "kbonds": list(kekule_bonds),
+        "colors": {atom: [color, pale(color)] for atom, color in (colors or {}).items()},
+        "bondColors": {bond: [color, pale(color, 0.3)] for bond, color in (bond_colors or {}).items()},
+        "wide": wide,
+    }
 
 
 def draw(mol, coords_from, aromatic):
@@ -131,11 +148,14 @@ def draw(mol, coords_from, aromatic):
     drawer.DrawMolecule(mol)
     drawer.FinishDrawing()
     xy = [drawer.GetDrawCoords(i) for i in range(mol.GetNumAtoms())]
-    marks = [f'<line class="hl b{b.GetIdx()}" x1="{xy[b.GetBeginAtomIdx()].x:.1f}" y1="{xy[b.GetBeginAtomIdx()].y:.1f}" '
-             f'x2="{xy[b.GetEndAtomIdx()].x:.1f}" y2="{xy[b.GetEndAtomIdx()].y:.1f}"/>' for b in mol.GetBonds()]
+    marks = [
+        f'<line class="hl b{b.GetIdx()}" x1="{xy[b.GetBeginAtomIdx()].x:.1f}" y1="{xy[b.GetBeginAtomIdx()].y:.1f}" '
+        f'x2="{xy[b.GetEndAtomIdx()].x:.1f}" y2="{xy[b.GetEndAtomIdx()].y:.1f}"/>'
+        for b in mol.GetBonds()
+    ]
     marks += [f'<circle class="hl a{i}" cx="{p.x:.1f}" cy="{p.y:.1f}" r="16"/>' for i, p in enumerate(xy)]
     svg = drawer.GetDrawingText()
-    svg = svg[svg.index("<svg"):]  # without the XML declaration
+    svg = svg[svg.index("<svg") :]  # without the XML declaration
     svg = re.sub(r"width='\d+px' height='\d+px'", "", svg, count=1)
     opening = svg.index(">") + 1
     svg = svg[:opening] + '<g class="highlights">' + "".join(marks) + "</g>" + svg[opening:]
@@ -143,15 +163,21 @@ def draw(mol, coords_from, aromatic):
         ring = next(r for r in mol.GetRingInfo().AtomRings() if mol.GetAtomWithIdx(r[0]).GetIsAromatic())
         cx, cy = sum(xy[i].x for i in ring) / 6, sum(xy[i].y for i in ring) / 6
         radius = 0.6 * sum(((xy[i].x - cx) ** 2 + (xy[i].y - cy) ** 2) ** 0.5 for i in ring) / 6
-        svg = svg.replace("</svg>", f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{radius:.1f}" fill="none" '
-                                    'stroke="#000" stroke-width="2"/></svg>')
+        svg = svg.replace(
+            "</svg>",
+            f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{radius:.1f}" fill="none" stroke="#000" stroke-width="2"/></svg>',
+        )
     return svg
 
 
 def smiles_html(tokens, prefix):
-    return "".join(f'<span id="{prefix}{i}"' + ("" if t["atom"] is None else f' data-atom="{t["atom"]}"') +
-                   (f' data-bond="{t["bond"]}"' if t["text"] == "=" else "") +
-                   f'>{html.escape(t["text"])}</span>' for i, t in enumerate(tokens))
+    return "".join(
+        f'<span id="{prefix}{i}"'
+        + ("" if t["atom"] is None else f' data-atom="{t["atom"]}"')
+        + (f' data-bond="{t["bond"]}"' if t["text"] == "=" else "")
+        + f">{html.escape(t['text'])}</span>"
+        for i, t in enumerate(tokens)
+    )
 
 
 mol = Chem.MolFromSmiles(AROMATIC)
@@ -161,7 +187,8 @@ kekule_mol = Chem.MolFromSmiles(KEKULE)
 tokens = read_tokens(AROMATIC, mol)
 kekule_tokens = read_tokens(KEKULE, kekule_mol)
 assert [(b.GetBeginAtomIdx(), b.GetEndAtomIdx()) for b in mol.GetBonds()] == [
-    (b.GetBeginAtomIdx(), b.GetEndAtomIdx()) for b in kekule_mol.GetBonds()]  # so a bond number means the same bond
+    (b.GetBeginAtomIdx(), b.GetEndAtomIdx()) for b in kekule_mol.GetBonds()
+]  # so a bond number means the same bond
 ring_atoms = next(list(r) for r in mol.GetRingInfo().AtomRings() if mol.GetAtomWithIdx(r[0]).GetIsAromatic())
 ring_bonds = bonds_among(mol, ring_atoms)
 # The two SMILES differ only in the ring's alternating "=", so without those their characters match one to one
@@ -175,32 +202,65 @@ frames = []
 # in RDKit's drawing (blue, red)
 examples = {0: None, 18: "#0000ff", 17: "#ff0000"}
 assert [mol.GetAtomWithIdx(a).GetSymbol() for a in examples] == ["C", "N", "O"]
-frames.append(frame("<b>Atoms are written as their element symbols</b>: C is carbon (each corner or end of a line in "
-                    "the drawing), N is nitrogen and O is oxygen",
-                    [i for i, t in enumerate(tokens) if t["atom"] in examples], examples,
-                    colors={atom: color for atom, color in examples.items() if color}))
+frames.append(
+    frame(
+        "<b>Atoms are written as their element symbols</b>: C is carbon (each corner or end of a line in "
+        "the drawing), N is nitrogen and O is oxygen",
+        [i for i, t in enumerate(tokens) if t["atom"] in examples],
+        examples,
+        colors={atom: color for atom, color in examples.items() if color},
+    )
+)
 # One carbonyl (the amide's C=O, in red, as in both SMILES) and, in the Kekulé SMILES only, one of the ring's =
 carbonyl = next(i for i, t in enumerate(tokens) if t["text"] == "=")
 ring_double = next(i for i, t in enumerate(kekule_tokens) if t["text"] == "=" and t["bond"] in ring_bonds)
-frames.append(frame("<b>An equals sign (=) is a double bond</b> (a single bond is not written)", [carbonyl], (),
-                    [tokens[carbonyl]["bond"]], [KEKULE_OF[carbonyl], ring_double],
-                    [kekule_tokens[ring_double]["bond"]],
-                    bond_colors={tokens[carbonyl]["bond"]: "#ff0000"}, wide=True))  # the ring's = in the usual yellow
-frames += [frame("<b>Branches go in parentheses</b>: a side chain, written before the main chain carries on",
-                 inside, atoms, bonds)
-           for inside, atoms, bonds in branches(tokens, mol)[:1]]  # one example is enough: the first, (C)
-frames.append(frame("<b>Lowercase element symbols are aromatic atoms</b>: the same benzene ring written with c (left) or with "
-                    "C and alternating = (right)", ring_tokens(tokens, ring_atoms, ring_bonds), ring_atoms,
-                    ring_bonds, ring_tokens(kekule_tokens, ring_atoms, ring_bonds)))
+frames.append(
+    frame(
+        "<b>An equals sign (=) is a double bond</b> (a single bond is not written)",
+        [carbonyl],
+        (),
+        [tokens[carbonyl]["bond"]],
+        [KEKULE_OF[carbonyl], ring_double],
+        [kekule_tokens[ring_double]["bond"]],
+        bond_colors={tokens[carbonyl]["bond"]: "#ff0000"},
+        wide=True,
+    )
+)  # the ring's = in the usual yellow
+frames += [
+    frame(
+        "<b>Branches go in parentheses</b>: a side chain, written before the main chain carries on",
+        inside,
+        atoms,
+        bonds,
+    )
+    for inside, atoms, bonds in branches(tokens, mol)[:1]
+]  # one example is enough: the first, (C)
+frames.append(
+    frame(
+        "<b>Lowercase element symbols are aromatic atoms</b>: the same benzene ring written with c (left) or with "
+        "C and alternating = (right)",
+        ring_tokens(tokens, ring_atoms, ring_bonds),
+        ring_atoms,
+        ring_bonds,
+        ring_tokens(kekule_tokens, ring_atoms, ring_bonds),
+    )
+)
 # Last, one example of a ring closure: the benzene ring's two 3s
 pair = [i for i, t in enumerate(tokens) if t["text"] == "3"]
 bond = mol.GetBondWithIdx(tokens[pair[1]]["bond"])
-frames.append(frame("<b>Matching digits close a ring</b>: the atoms written just before the two 3s are bonded",
-                    [j for i in pair for j in (i - 1, i)],  # each 3 and the atom before it
-                    [bond.GetBeginAtomIdx(), bond.GetEndAtomIdx()], [bond.GetIdx()]))
+frames.append(
+    frame(
+        "<b>Matching digits close a ring</b>: the atoms written just before the two 3s are bonded",
+        [j for i in pair for j in (i - 1, i)],  # each 3 and the atom before it
+        [bond.GetBeginAtomIdx(), bond.GetEndAtomIdx()],
+        [bond.GetIdx()],
+    )
+)
 # Last, one example of a stereocentre: the first [C@@H]
 for i in [next(i for i, t in enumerate(tokens) if "@@" in t["text"])]:  # one example: the first [C@@H]
-    frames.append(frame("<b>@ and @@ mark the two mirror-image arrangements at a stereocentre</b>", [i], [tokens[i]["atom"]]))
+    frames.append(
+        frame("<b>@ and @@ mark the two mirror-image arrangements at a stereocentre</b>", [i], [tokens[i]["atom"]])
+    )
 
 page = f"""```{{=html}}
 <div class="smiles-explainer" id="smiles-explainer">

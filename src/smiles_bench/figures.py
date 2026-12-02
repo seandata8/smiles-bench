@@ -137,8 +137,13 @@ PAID_TIERS = {
         "moonshotai/kimi-k3.1-pro",
         "google/gemini-4-argon",  # added after the starting set (other/notes/models.md)
     ],
-    "high": ["anthropic/claude-opus-5.5", "openai/gpt-5.5", "anthropic/claude-fable-5.2", "openai/gpt-6-astra",
-             "google/gemini-4-neon"],  # batch $7.50 out: between med and high; Sean put it in high (other/notes/models.md)
+    "high": [
+        "anthropic/claude-opus-5.5",
+        "openai/gpt-5.5",
+        "anthropic/claude-fable-5.2",
+        "openai/gpt-6-astra",
+        "google/gemini-4-neon",
+    ],  # batch $7.50 out: between med and high; Sean put it in high (other/notes/models.md)
 }
 # One hue per tier, from the categorical slots blue, orange, aqua and violet: checked with the dataviz skill's
 # palette validator (lightness, chroma, colour-blind and normal-vision separation of neighbours all pass). The aqua
@@ -317,19 +322,38 @@ def plot_overall(
                 top = row["upper"]
             trials = (trial_scores or {}).get(model, [])
             for i, value in enumerate(trials):  # each trial's score, a dot side by side across the bar
-                ax.scatter(position + (i - (len(trials) - 1) / 2) * 0.22, value, s=70 * text_scale, color="white",
-                           edgecolor="#0b0b0b", linewidth=1.2, zorder=4)
+                ax.scatter(
+                    position + (i - (len(trials) - 1) / 2) * 0.22,
+                    value,
+                    s=70 * text_scale,
+                    color="white",
+                    edgecolor="#0b0b0b",
+                    linewidth=1.2,
+                    zorder=4,
+                )
             label = f"{score:.0f}%" if answered == questions else f"{score:.0f}%*"  # the count is in the note below
             if has_costs:  # the cost in small grey type just above the bar, the score above it
                 ax.text(
-                    position, top + 1.5, cost_label(row["cost"]), ha="center", va="bottom", fontsize=15.6 * scale["cost"],
+                    position,
+                    top + 1.5,
+                    cost_label(row["cost"]),
+                    ha="center",
+                    va="bottom",
+                    fontsize=15.6 * scale["cost"],
                     color="#5f5e5a",
                 )
                 top += line_height
             ax.text(position, top + 1.5, label, ha="center", va="bottom", fontsize=17 * scale["score"], color="#0b0b0b")
             if model in (score_marks or {}):  # one line higher, above the score
-                ax.text(position, top + 1.5 + line_height, score_marks[model], ha="center", va="bottom",
-                        fontsize=17 * scale["score"], color="#0b0b0b")
+                ax.text(
+                    position,
+                    top + 1.5 + line_height,
+                    score_marks[model],
+                    ha="center",
+                    va="bottom",
+                    fontsize=17 * scale["score"],
+                    color="#0b0b0b",
+                )
             position_of[model] = position
             ticks.append(position)
             labels.append(short_name(model))
@@ -352,10 +376,21 @@ def plot_overall(
     if group_labels:  # a line over each group of bars, with its label above it, all at one height
         line = top + 5
         for name, (left, right) in group_ends.items():
-            ax.plot([left - 0.4, left - 0.4, right + 0.4, right + 0.4], [line - 2, line, line, line - 2],
-                    color="#5f5e5a", lw=1.2)
-            ax.text((left + right) / 2, line + 1.5, group_labels[name], ha="center", va="bottom",
-                    fontsize=19 * text_scale, color="#0b0b0b")
+            ax.plot(
+                [left - 0.4, left - 0.4, right + 0.4, right + 0.4],
+                [line - 2, line, line, line - 2],
+                color="#5f5e5a",
+                lw=1.2,
+            )
+            ax.text(
+                (left + right) / 2,
+                line + 1.5,
+                group_labels[name],
+                ha="center",
+                va="bottom",
+                fontsize=19 * text_scale,
+                color="#0b0b0b",
+            )
         top = line + 11 * text_scale
         ax.spines["left"].set_bounds(0, 100)
     ax.set_ylim(0, top)
@@ -371,14 +406,21 @@ def plot_overall(
         company_colors = {**company_legend(scores["model"]), "Free models": FREE_COLOR}
     else:  # the legend in one row above the bars, where it cannot cover a label
         ax.legend(
-            title=legend_title, frameon=False, loc="lower left", bbox_to_anchor=(0, 1.02), ncol=len(TIERS),
-            fontsize=17 * text_scale, title_fontsize=18 * text_scale, alignment="left",
+            title=legend_title,
+            frameon=False,
+            loc="lower left",
+            bbox_to_anchor=(0, 1.02),
+            ncol=len(TIERS),
+            fontsize=17 * text_scale,
+            title_fontsize=18 * text_scale,
+            alignment="left",
         )
     notes = list(extra_notes)
     unfinished = scores.filter(pl.col("answered") < questions).sort("model")
     if unfinished.height:
         counts = ", ".join(
-            f"{short_name(model)} {answered} of {questions}" for model, answered in unfinished.select("model", "answered").rows()
+            f"{short_name(model)} {answered} of {questions}"
+            for model, answered in unfinished.select("model", "answered").rows()
         )
         notes.append(f"* Unfinished, scored on the questions answered so far: {counts}")
     if comparisons is not None:
@@ -393,22 +435,50 @@ def plot_overall(
             place, x, align = figure.transFigure, 0.5, "center"
         else:
             place, x, align = figure.transFigure, 0.01, "left"
-        figure.text(x, 0.01, "\n".join(notes), ha=align, va="bottom", fontsize=14 * scale["notes"], color="#5f5e5a",
-                    transform=place)
+        figure.text(
+            x,
+            0.01,
+            "\n".join(notes),
+            ha=align,
+            va="bottom",
+            fontsize=14 * scale["notes"],
+            color="#5f5e5a",
+            transform=place,
+        )
     note_room = (0.02 + 0.03 * len(notes)) * scale["notes"]  # the share of the figure's height kept for the note
     legend_room = 0
     if company_colors:  # the companies' legend just above the note, in one row
-        dots = [plt.Line2D([], [], marker="o", linestyle="", markersize=14 * scale["legend"], color=color)
-                for color in company_colors.values()]
-        figure.legend(dots, list(company_colors), frameon=False, loc="lower center", bbox_to_anchor=(0.5, note_room),
-                      ncol=len(company_colors), fontsize=15.6 * scale["legend"], columnspacing=1.2, handletextpad=0.3)
+        dots = [
+            plt.Line2D([], [], marker="o", linestyle="", markersize=14 * scale["legend"], color=color)
+            for color in company_colors.values()
+        ]
+        figure.legend(
+            dots,
+            list(company_colors),
+            frameon=False,
+            loc="lower center",
+            bbox_to_anchor=(0.5, note_room),
+            ncol=len(company_colors),
+            fontsize=15.6 * scale["legend"],
+            columnspacing=1.2,
+            handletextpad=0.3,
+        )
         legend_room = 0.07 * scale["legend"]
     figure.tight_layout(rect=(0, note_room + legend_room, 1, 1))  # room for the note and the legend
     return figure
 
 
-def plot_groups_by_test(summary, groups, tests, width=9, wrong=False, error_bars=True, n_column="questions",
-                        value_labels=True, legend_columns=None):
+def plot_groups_by_test(
+    summary,
+    groups,
+    tests,
+    width=9,
+    wrong=False,
+    error_bars=True,
+    n_column="questions",
+    value_labels=True,
+    legend_columns=None,
+):
     """% correct on each test (pass@1, with its 95% interval) for groups of models: the tests along the x-axis, one
     bar per group in each, labelled with its value.
 
@@ -450,13 +520,28 @@ def plot_groups_by_test(summary, groups, tests, width=9, wrong=False, error_bars
         heights = [estimate[test] for test in tests]
         below = [estimate[test] - lower[test] for test in tests]
         above = [upper[test] - estimate[test] for test in tests]
-        ax.bar(x, heights, width=width, color=color, edgecolor="white", linewidth=2,
-               label=group if len(groups) == 1 else group_label)
+        ax.bar(
+            x,
+            heights,
+            width=width,
+            color=color,
+            edgecolor="white",
+            linewidth=2,
+            label=group if len(groups) == 1 else group_label,
+        )
         if error_bars:
             ax.errorbar(x, heights, yerr=[below, above], fmt="none", color="#0b0b0b", capsize=4, linewidth=1)
         for x_bar, height, test in zip(x, heights, tests if value_labels else []):
-            ax.annotate(f"{height:.0f}%", (x_bar, upper[test]), xytext=(0, 4), textcoords="offset points", ha="center",
-                        va="bottom", fontsize=11, color="#0b0b0b")
+            ax.annotate(
+                f"{height:.0f}%",
+                (x_bar, upper[test]),
+                xytext=(0, 4),
+                textcoords="offset points",
+                ha="center",
+                va="bottom",
+                fontsize=11,
+                color="#0b0b0b",
+            )
     ax.set_xticks(range(len(tests)), tick_labels, fontsize=12)
     ax.tick_params(axis="y", labelsize=12)
     if wrong:
@@ -472,8 +557,9 @@ def plot_groups_by_test(summary, groups, tests, width=9, wrong=False, error_bars
     ax.set_axisbelow(True)
     ax.spines[["top", "right"]].set_visible(False)
     ax.spines[["left", "bottom"]].set_color("#8a8984")
-    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=legend_columns or len(groups),
-              fontsize=12)
+    ax.legend(
+        frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=legend_columns or len(groups), fontsize=12
+    )
     return figure
 
 
@@ -488,12 +574,28 @@ def plot_stacked_wrong(wrong, levels, kinds, n_labels, width=9):
     bottoms = [0.0] * len(levels)
     for kind, color in kinds.items():
         heights = [wrong.get((level, kind), 0.0) for level in levels]
-        ax.bar(range(len(levels)), heights, bottom=bottoms, width=0.6, color=color, edgecolor="white", linewidth=2,
-               label=kind.replace("\n", " "))
+        ax.bar(
+            range(len(levels)),
+            heights,
+            bottom=bottoms,
+            width=0.6,
+            color=color,
+            edgecolor="white",
+            linewidth=2,
+            label=kind.replace("\n", " "),
+        )
         bottoms = [bottom + height for bottom, height in zip(bottoms, heights)]
     for x, total in enumerate(bottoms):
-        ax.annotate(f"{total:.0f}%", (x, total), xytext=(0, 4), textcoords="offset points", ha="center", va="bottom",
-                    fontsize=11, color="#0b0b0b")
+        ax.annotate(
+            f"{total:.0f}%",
+            (x, total),
+            xytext=(0, 4),
+            textcoords="offset points",
+            ha="center",
+            va="bottom",
+            fontsize=11,
+            color="#0b0b0b",
+        )
     ax.set_xticks(range(len(levels)), [f"{label}\n{n_labels[level]}" for level, label in levels.items()], fontsize=12)
     ax.tick_params(axis="y", labelsize=12)
     top = 10 * math.ceil((max(bottoms) + 4) / 10)  # room for the labels, up to the next 10%
@@ -531,9 +633,17 @@ def company_color(model):
     """A model's colour: its company's (COMPANY_COLORS), or grey for a free model."""
     return FREE_COLOR if model.endswith(":free") else COMPANY_COLORS[model.split("/")[0]]
 
+
 COMPANY_NAMES = {
-    "anthropic": "Anthropic", "openai": "OpenAI", "google": "Google", "x-ai": "xAI", "mistralai": "Mistral",
-    "minimax": "MiniMax", "deepseek": "DeepSeek", "moonshotai": "Moonshot", "z-ai": "Zhipu",
+    "anthropic": "Anthropic",
+    "openai": "OpenAI",
+    "google": "Google",
+    "x-ai": "xAI",
+    "mistralai": "Mistral",
+    "minimax": "MiniMax",
+    "deepseek": "DeepSeek",
+    "moonshotai": "Moonshot",
+    "z-ai": "Zhipu",
     "particle-ai": "Particle AI",
 }
 
@@ -541,8 +651,10 @@ COMPANY_NAMES = {
 def company_legend(models):
     """The legend entries for the paid companies among `models`: {label: colour}, in alphabetical order. Particle AI
     has no entry of its own: its model is built on DeepSeek's and has DeepSeek's colour (COMPANY_COLORS)."""
-    companies = sorted({model.split("/")[0] for model in models if not model.endswith(":free")} - {"particle-ai"},
-                       key=lambda company: COMPANY_NAMES[company])
+    companies = sorted(
+        {model.split("/")[0] for model in models if not model.endswith(":free")} - {"particle-ai"},
+        key=lambda company: COMPANY_NAMES[company],
+    )
     names_of = {}
     for company in companies:
         names_of.setdefault(COMPANY_COLORS[company], []).append(COMPANY_NAMES[company])
@@ -616,16 +728,40 @@ def plot_cost_vs_score(scores, questions):
     x_of = spread_sideways(scores)
     for row in scores.iter_rows(named=True):
         model = row["model"]
-        ax.scatter(x_of[model], row["score"], s=DOT_SIZE, color=company_color(model), edgecolor="white", linewidth=1.5, zorder=3)
+        ax.scatter(
+            x_of[model],
+            row["score"],
+            s=DOT_SIZE,
+            color=company_color(model),
+            edgecolor="white",
+            linewidth=1.5,
+            zorder=3,
+        )
         name = SCATTER_NAMES.get(model, short_name(model)) + ("*" if row["answered"] < questions else "")
         if model in LABEL_PLACES:
-            ax.annotate(name, (x_of[model], row["score"]), xytext=LABEL_PLACES[model], textcoords="data",
-                        va="center", ha="left", fontsize=16.8, color="#0b0b0b",
-                        arrowprops=dict(arrowstyle="-", color="#8a8984", linewidth=0.8, shrinkA=3, shrinkB=8))
+            ax.annotate(
+                name,
+                (x_of[model], row["score"]),
+                xytext=LABEL_PLACES[model],
+                textcoords="data",
+                va="center",
+                ha="left",
+                fontsize=16.8,
+                color="#0b0b0b",
+                arrowprops={"arrowstyle": "-", "color": "#8a8984", "linewidth": 0.8, "shrinkA": 3, "shrinkB": 8},
+            )
         elif row["cost"] >= NAMED_FROM or row["score"] > NAMED_ABOVE:
             dx, dy = LABEL_OFFSETS.get(model, (9, 0))
-            ax.annotate(name, (x_of[model], row["score"]), xytext=(dx, dy), textcoords="offset points", va="center",
-                        ha="left" if dx > 0 else "right" if dx < 0 else "center", fontsize=16.8, color="#0b0b0b")
+            ax.annotate(
+                name,
+                (x_of[model], row["score"]),
+                xytext=(dx, dy),
+                textcoords="offset points",
+                va="center",
+                ha="left" if dx > 0 else "right" if dx < 0 else "center",
+                fontsize=16.8,
+                color="#0b0b0b",
+            )
     ax.set_xlim(-0.8, scores["cost"].max() * 1.08)
     ax.xaxis.set_major_locator(plt.MultipleLocator(2))
     ax.xaxis.set_major_formatter(lambda value, _: f"\\${value:.0f}")
@@ -641,12 +777,16 @@ def plot_cost_vs_score(scores, questions):
     for label, color in company_legend(scores["model"]).items():  # one legend entry per company, then the free models
         ax.scatter([], [], s=DOT_SIZE, color=color, label=label)
     ax.scatter([], [], s=DOT_SIZE, color=FREE_COLOR, label="Free models")
-    ax.legend(frameon=False, loc="upper right", ncol=2, fontsize=15.6, columnspacing=1.2, handletextpad=0.3)  # two columns
+    ax.legend(
+        frameon=False, loc="upper right", ncol=2, fontsize=15.6, columnspacing=1.2, handletextpad=0.3
+    )  # two columns
     notes = ["Dots at \\$0, and at 10-15% correct, are spread sideways so each can be seen."]
     unfinished = scores.filter(pl.col("answered") < questions).sort("model")
     if unfinished.height:
-        counts = ", ".join(f"{short_name(model)} {answered} of {questions}"
-                           for model, answered in unfinished.select("model", "answered").rows())
+        counts = ", ".join(
+            f"{short_name(model)} {answered} of {questions}"
+            for model, answered in unfinished.select("model", "answered").rows()
+        )
         notes.append(f"* Unfinished, scored on the questions answered so far: {counts}")
     figure.text(0.01, 0.01, "\n".join(notes), ha="left", va="bottom", fontsize=14.4, color="#5f5e5a")
     figure.tight_layout(rect=(0, 0.035 * len(notes), 1, 1))
@@ -656,7 +796,9 @@ def plot_cost_vs_score(scores, questions):
 # Names on the bands chart that go below their dot instead of above it, clear of a neighbour
 BAND_LABELS_BELOW = {"google/gemini-4-carbon", "deepseek/deepseek-v4.1-flash-1017"}
 BOX_SCALE = 1.2  # how much bigger than its dot and name a box round a model is
-BAND_PAD = 2  # how far a band reaches past its group's lowest and highest score, in % points: the gaps show the background
+BAND_PAD = (
+    2  # how far a band reaches past its group's lowest and highest score, in % points: the gaps show the background
+)
 
 
 def fit_on_axis(score_of, height_of, fit_models):
@@ -706,8 +848,16 @@ def plot_bands(scores, groups, fit_models=(), boxes=None, box_notes=None):
         right = min(max(score_of[m] for m in members) + BAND_PAD, 100)
         band_of.update({m: (left, right) for m in members})
         ax.axvspan(left, right, color=ramp[number - 1], alpha=0.22, linewidth=0, zorder=0)
-        ax.text((left + right) / 2, 1.01, f"Group {number}", transform=ax.get_xaxis_transform(), ha="center",
-                va="bottom", fontsize=18, color="#0b0b0b")
+        ax.text(
+            (left + right) / 2,
+            1.01,
+            f"Group {number}",
+            transform=ax.get_xaxis_transform(),
+            ha="center",
+            va="bottom",
+            fontsize=18,
+            color="#0b0b0b",
+        )
     cheap = sorted((m for m in score_of if cost_of[m] < 0.05), key=score_of.get)  # along the bottom, left to right
     runs = []  # runs of cheap models each within 2 points of the one before
     for model in cheap:
@@ -715,23 +865,53 @@ def plot_bands(scores, groups, fit_models=(), boxes=None, box_notes=None):
             runs[-1].append(model)
         else:
             runs.append([model])
-    fan = {m: (i - (len(run) - 1) / 2) * 30 for run in runs if len(run) >= 3 for i, m in enumerate(run)}  # points across
+    fan = {
+        m: (i - (len(run) - 1) / 2) * 30 for run in runs if len(run) >= 3 for i, m in enumerate(run)
+    }  # points across
     names = {}  # each model's name on the chart
-    for model in score_of:
-        ax.scatter(score_of[model], cost_of[model], s=DOT_SIZE, color=company_color(model), edgecolor="white",
-                   linewidth=1.5, zorder=3)
+    for model, score in score_of.items():
+        ax.scatter(
+            score, cost_of[model], s=DOT_SIZE, color=company_color(model), edgecolor="white", linewidth=1.5, zorder=3
+        )
         name = SCATTER_NAMES.get(model, short_name(model))
-        point = (score_of[model], cost_of[model])
+        point = (score, cost_of[model])
         if model in fan:
-            names[model] = ax.annotate(name, point, xytext=(fan[model], 40), textcoords="offset points", rotation=90, ha="center",
-                        va="bottom", fontsize=15.6, color="#0b0b0b",
-                        arrowprops=dict(arrowstyle="-", color="#8a8984", linewidth=0.8, shrinkA=0, shrinkB=8))
+            names[model] = ax.annotate(
+                name,
+                point,
+                xytext=(fan[model], 40),
+                textcoords="offset points",
+                rotation=90,
+                ha="center",
+                va="bottom",
+                fontsize=15.6,
+                color="#0b0b0b",
+                arrowprops={"arrowstyle": "-", "color": "#8a8984", "linewidth": 0.8, "shrinkA": 0, "shrinkB": 8},
+            )
         elif model in BAND_LABELS_BELOW:
-            names[model] = ax.annotate(name, point, xytext=(0, -12), textcoords="offset points", rotation=90, ha="center",
-                        va="top", fontsize=15.6, color="#0b0b0b")
+            names[model] = ax.annotate(
+                name,
+                point,
+                xytext=(0, -12),
+                textcoords="offset points",
+                rotation=90,
+                ha="center",
+                va="top",
+                fontsize=15.6,
+                color="#0b0b0b",
+            )
         else:
-            names[model] = ax.annotate(name, point, xytext=(0, 12), textcoords="offset points", rotation=90,
-                                       ha="center", va="bottom", fontsize=15.6, color="#0b0b0b")
+            names[model] = ax.annotate(
+                name,
+                point,
+                xytext=(0, 12),
+                textcoords="offset points",
+                rotation=90,
+                ha="center",
+                va="bottom",
+                fontsize=15.6,
+                color="#0b0b0b",
+            )
     ax.set_xlim(0, 100)
     ax.set_xticks(range(0, 101, 10))
     ax.set_yscale("symlog", linthresh=0.1, linscale=0.4)
@@ -740,13 +920,21 @@ def plot_bands(scores, groups, fit_models=(), boxes=None, box_notes=None):
         axis = ax.yaxis.get_transform()
         height_of = dict(zip(score_of, axis.transform(np.array([cost_of[m] for m in score_of]))))
         slope, intercept, r_squared, outside = fit_on_axis(score_of, height_of, list(fit_models))
-        print(f"Line through {len(fit_models)} models: drawn-axis height = {intercept:.3f} + {slope:.4f} x score; "
-              f"R-squared {r_squared:.2f}")
+        print(
+            f"Line through {len(fit_models)} models: drawn-axis height = {intercept:.3f} + {slope:.4f} x score; "
+            f"R-squared {r_squared:.2f}"
+        )
         for model, (residual, p) in sorted(outside.items(), key=lambda item: item[1][1]):
             print(f"  {short_name(model)}: {residual:+.2f} from the line on the drawn axis, p = {p:.4f}")
         line = np.array([min(score_of[m] for m in fit_models), max(score_of[m] for m in fit_models)])
-        ax.plot(line, axis.inverted().transform(intercept + slope * line), color="#bdbcb7", linewidth=2.5, linestyle="--",
-                zorder=1)
+        ax.plot(
+            line,
+            axis.inverted().transform(intercept + slope * line),
+            color="#bdbcb7",
+            linewidth=2.5,
+            linestyle="--",
+            zorder=1,
+        )
     ax.set_yticks([0, 0.1, 0.5, 1, 2, 5, 10, 20])
     ax.set_yticklabels(["\\$0", "\\$0.10", "\\$0.50", "\\$1", "\\$2", "\\$5", "\\$10", "\\$20"])
     ax.yaxis.set_minor_locator(plt.NullLocator())
@@ -758,8 +946,15 @@ def plot_bands(scores, groups, fit_models=(), boxes=None, box_notes=None):
     for label, color in company_legend(scores["model"]).items():
         ax.scatter([], [], s=DOT_SIZE, color=color, label=label)
     ax.scatter([], [], s=DOT_SIZE, color=FREE_COLOR, label="Free models")
-    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=5, fontsize=15.6, columnspacing=1.6,
-              handletextpad=0.3)  # under the x-axis label, in two rows
+    ax.legend(
+        frameon=False,
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.14),
+        ncol=5,
+        fontsize=15.6,
+        columnspacing=1.6,
+        handletextpad=0.3,
+    )  # under the x-axis label, in two rows
     ax.grid(True, color="#e4e3df", linewidth=0.8)
     ax.set_axisbelow(True)
     figure.tight_layout()
@@ -767,20 +962,40 @@ def plot_bands(scores, groups, fit_models=(), boxes=None, box_notes=None):
     for model, color in (boxes or {}).items():
         name_box = names[model].get_window_extent()
         x, y = ax.transData.transform((score_of[model], cost_of[model]))
-        radius = DOT_SIZE ** 0.5 / 2 * figure.dpi / 72  # the dot's radius in pixels
+        radius = DOT_SIZE**0.5 / 2 * figure.dpi / 72  # the dot's radius in pixels
         dot_box = Bbox.from_extents(x - radius, y - radius, x + radius, y + radius)
         box = Bbox.union([name_box, dot_box]).expanded(BOX_SCALE, BOX_SCALE)
         pad = 6
         inches = Bbox.from_extents(box.x0 - pad, box.y0 - pad, box.x1 + pad, box.y1 + pad).transformed(
-            figure.dpi_scale_trans.inverted())
-        figure.add_artist(Rectangle((inches.x0, inches.y0), inches.width, inches.height, transform=figure.dpi_scale_trans,
-                                    fill=False, edgecolor=color, linewidth=2.5, zorder=5))
+            figure.dpi_scale_trans.inverted()
+        )
+        figure.add_artist(
+            Rectangle(
+                (inches.x0, inches.y0),
+                inches.width,
+                inches.height,
+                transform=figure.dpi_scale_trans,
+                fill=False,
+                edgecolor=color,
+                linewidth=2.5,
+                zorder=5,
+            )
+        )
         if model in (box_notes or {}):
             text, side = box_notes[model]
             above = side == "above"
-            note = figure.text(inches.x0 + inches.width / 2, inches.y1 + 0.08 if above else inches.y0 - 0.08, text,
-                               transform=figure.dpi_scale_trans, ha="center", va="bottom" if above else "top",
-                               fontsize=16.8, fontweight="bold", color=color, zorder=5)
+            note = figure.text(
+                inches.x0 + inches.width / 2,
+                inches.y1 + 0.08 if above else inches.y0 - 0.08,
+                text,
+                transform=figure.dpi_scale_trans,
+                ha="center",
+                va="bottom" if above else "top",
+                fontsize=16.8,
+                fontweight="bold",
+                color=color,
+                zorder=5,
+            )
             edges = [ax.transData.transform((edge, 0))[0] for edge in band_of[model]]  # the band's edges, in pixels
             extent = note.get_window_extent()
             shift = max(edges[0] + 4 - extent.x0, 0) - max(extent.x1 - (edges[1] - 4), 0)  # keep the note in its band
@@ -823,10 +1038,28 @@ def plot_band_bars(rows, values, colors, legend, positions=None):
     # Each row's name, with its note in grey under it, to the left of its bars
     ax.set_yticks(positions, [""] * len(rows))
     for row, (name, note) in zip(positions, rows.values()):
-        ax.annotate(name, (0, row), xytext=(-10, 4), textcoords="offset points", xycoords=("axes fraction", "data"),
-                    ha="right", va="bottom", fontsize=BAND_NAME_SIZE, color="#0b0b0b")
-        ax.annotate(note, (0, row), xytext=(-10, -2), textcoords="offset points", xycoords=("axes fraction", "data"),
-                    ha="right", va="top", fontsize=BAND_NOTE_SIZE, color="#6b6b6b")
+        ax.annotate(
+            name,
+            (0, row),
+            xytext=(-10, 4),
+            textcoords="offset points",
+            xycoords=("axes fraction", "data"),
+            ha="right",
+            va="bottom",
+            fontsize=BAND_NAME_SIZE,
+            color="#0b0b0b",
+        )
+        ax.annotate(
+            note,
+            (0, row),
+            xytext=(-10, -2),
+            textcoords="offset points",
+            xycoords=("axes fraction", "data"),
+            ha="right",
+            va="top",
+            fontsize=BAND_NOTE_SIZE,
+            color="#6b6b6b",
+        )
     ax.set_ylim(bottom, top)  # the first row at the top
     ax.set_xlim(0, 108)
     ax.set_xticks(range(0, 101, 20))
@@ -837,7 +1070,12 @@ def plot_band_bars(rows, values, colors, legend, positions=None):
     ax.set_axisbelow(True)
     ax.spines[["top", "right", "left"]].set_visible(False)
     ax.spines["bottom"].set_color("#8a8984")
-    ax.legend(handles=[Patch(color=colors[band], label=legend[band]) for band in colors],
-              loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=len(colors), frameon=False,
-              fontsize=BAND_NOTE_SIZE + 1)
+    ax.legend(
+        handles=[Patch(color=colors[band], label=legend[band]) for band in colors],
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.12),
+        ncol=len(colors),
+        frameon=False,
+        fontsize=BAND_NOTE_SIZE + 1,
+    )
     return figure

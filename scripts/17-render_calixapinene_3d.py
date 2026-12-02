@@ -61,8 +61,10 @@ def reflected(points):
 
 
 fixed_part = list(match) + bottom  # the core and bottom carbons
-partner = min(mol.GetSubstructMatches(mol, uniquify=False, useChirality=False, maxMatches=100000),
-              key=lambda p: sum(np.linalg.norm(reflected(xyz[i]) - xyz[p[i]]) for i in fixed_part))  # partner[i]
+partner = min(
+    mol.GetSubstructMatches(mol, uniquify=False, useChirality=False, maxMatches=100000),
+    key=lambda p: sum(np.linalg.norm(reflected(xyz[i]) - xyz[p[i]]) for i in fixed_part),
+)  # partner[i]
 heavy_count = mol.GetNumAtoms()
 mirrored = xyz[:heavy_count].copy()
 for i in fixed_part:

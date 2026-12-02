@@ -35,9 +35,11 @@ kinds = list(TYPE_COLORS)
 
 def block(ax, left, bottom, width, kind):
     """One molecule: a block one unit high, in its kind's colour, with a gap round it."""
-    ax.add_patch(Rectangle(
-        (left + GAP_X, bottom + GAP_Y), width - 2 * GAP_X, 1 - 2 * GAP_Y, facecolor=TYPE_COLORS[kind], linewidth=0
-    ))
+    ax.add_patch(
+        Rectangle(
+            (left + GAP_X, bottom + GAP_Y), width - 2 * GAP_X, 1 - 2 * GAP_Y, facecolor=TYPE_COLORS[kind], linewidth=0
+        )
+    )
 
 
 fig, ax = plt.subplots(figsize=(8, 5))
@@ -65,7 +67,11 @@ ax.set_ylabel("Molecules", fontsize=13)
 ax.spines[["top", "right"]].set_visible(False)
 ax.legend(
     handles=[Patch(facecolor=TYPE_COLORS[kind], label=kind.replace("\n", " ")) for kind in kinds],
-    loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=3, frameon=False, fontsize=12,
+    loc="upper center",
+    bbox_to_anchor=(0.5, -0.1),
+    ncol=3,
+    frameon=False,
+    fontsize=12,
 )
 fig.tight_layout()
 PATH.parent.mkdir(parents=True, exist_ok=True)

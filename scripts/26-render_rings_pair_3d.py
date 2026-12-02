@@ -46,10 +46,13 @@ stand_as_bowl(calixarene, bottom)
 models = {"calixasugar-ring": calixarene, "dodecahedrane-pyr-exp": model_3d(smiles["dodecahedrane-pyr-exp"])}
 blocks = {name: Chem.MolToMolBlock(Chem.RemoveHs(model)) for name, model in models.items()}
 
-figures = "\n".join(f'<figure><div id="{name}-3d" class="viewer-3d"></div><figcaption>{label}</figcaption></figure>'
-                    for name, (label, _) in MOLECULES.items())
-viewers = "\n".join(f"  show(\"{name}-3d\", {json.dumps(blocks[name])}, {zoom});"
-                    for name, (_, zoom) in MOLECULES.items())
+figures = "\n".join(
+    f'<figure><div id="{name}-3d" class="viewer-3d"></div><figcaption>{label}</figcaption></figure>'
+    for name, (label, _) in MOLECULES.items()
+)
+viewers = "\n".join(
+    f'  show("{name}-3d", {json.dumps(blocks[name])}, {zoom});' for name, (_, zoom) in MOLECULES.items()
+)
 page = paths.ROOT / "website" / "molecules" / "_rings-pair-3d.qmd"
 page.parent.mkdir(exist_ok=True)
 page.write_text(f"""```{{=html}}

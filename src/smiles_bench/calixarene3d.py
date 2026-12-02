@@ -25,8 +25,40 @@ LONGEST_BOND = 1.8  # Å: any bond longer than this after minimising means the m
 BOTTOM_START = 1.0  # Å below the middle of its two O's, where each bottom carbon starts
 TURNS = 24  # angles tried when turning each arm about its new bond, to keep it clear of the rest
 # The calix[4]arene core's atoms in the PDB: four aryl rings, four CH2 bridges, four phenolic O's
-CORE = ["C2", "C3", "C4", "C5", "C6", "C7", "C10", "C11", "C12", "C13", "C14", "C15", "C25", "C26", "C27", "C28",
-        "C29", "C30", "C43", "C44", "C45", "C46", "C47", "C48", "C16", "C17", "C42", "C1", "O5", "O17", "O1", "O21"]
+CORE = [
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C10",
+    "C11",
+    "C12",
+    "C13",
+    "C14",
+    "C15",
+    "C25",
+    "C26",
+    "C27",
+    "C28",
+    "C29",
+    "C30",
+    "C43",
+    "C44",
+    "C45",
+    "C46",
+    "C47",
+    "C48",
+    "C16",
+    "C17",
+    "C42",
+    "C1",
+    "O5",
+    "O17",
+    "O1",
+    "O21",
+]
 
 
 def rotation(axis, angle):
@@ -54,8 +86,9 @@ def calixarene_model(mol):
     # The core from the crystal structure
     pdb = Chem.MolFromPDBFile(str(STRUCTURES / "website" / "6SUY-LVT-A.pdb"), removeHs=False, sanitize=False)
     core = Chem.RWMol(pdb)
-    for atom in sorted((a.GetIdx() for a in pdb.GetAtoms() if a.GetPDBResidueInfo().GetName().strip() not in CORE),
-                       reverse=True):
+    for atom in sorted(
+        (a.GetIdx() for a in pdb.GetAtoms() if a.GetPDBResidueInfo().GetName().strip() not in CORE), reverse=True
+    ):
         core.RemoveAtom(atom)
     core = core.GetMol()
     core_xyz = core.GetConformer().GetPositions()
@@ -89,8 +122,9 @@ def built_on_core(mol, core_xyz, match):
     centre = core_xyz.mean(axis=0)
     to_core = {atom: i for i, atom in enumerate(match)}
     oxygens = [atom for atom in match if mol.GetAtomWithIdx(atom).GetSymbol() == "O"]
-    bottom = sorted({n.GetIdx() for o in oxygens for n in mol.GetAtomWithIdx(o).GetNeighbors()
-                     if n.GetIdx() not in to_core})
+    bottom = sorted(
+        {n.GetIdx() for o in oxygens for n in mol.GetAtomWithIdx(o).GetNeighbors() if n.GetIdx() not in to_core}
+    )
     print(f"Core of {len(match)} atoms; bottom carbons {bottom}")
 
     # The core and the bottom bridge only: the upper-rim arms cut off, each ring keeping an H there
@@ -109,15 +143,24 @@ def built_on_core(mol, core_xyz, match):
         if original in to_core:
             layout.SetAtomPosition(atom.GetIdx(), Point3D(*core_xyz[to_core[original]]))
         else:  # a bottom carbon: just below the middle of its two O's
-            middle = np.mean([core_xyz[to_core[n.GetIntProp("original")]] for n in atom.GetNeighbors()
-                              if n.GetIntProp("original") in to_core], axis=0)
+            middle = np.mean(
+                [
+                    core_xyz[to_core[n.GetIntProp("original")]]
+                    for n in atom.GetNeighbors()
+                    if n.GetIntProp("original") in to_core
+                ],
+                axis=0,
+            )
             downward = (middle - centre) / np.linalg.norm(middle - centre)
             layout.SetAtomPosition(atom.GetIdx(), Point3D(*(middle + BOTTOM_START * downward)))
     part.AddConformer(layout, assignId=True)
 
     model = Chem.AddHs(part, addCoords=True)
-    free = {a.GetIdx() for a in model.GetAtoms()
-            if a.HasProp("original") and (a.GetIntProp("original") in bottom or a.GetIntProp("original") in oxygens)}
+    free = {
+        a.GetIdx()
+        for a in model.GetAtoms()
+        if a.HasProp("original") and (a.GetIntProp("original") in bottom or a.GetIntProp("original") in oxygens)
+    }
     free |= {a.GetIdx() for a in model.GetAtoms() if a.GetSymbol() == "H" and a.GetNeighbors()[0].GetIdx() in free}
     field = AllChem.MMFFGetMoleculeForceField(model, AllChem.MMFFGetMoleculeProperties(model))
     for atom in range(model.GetNumAtoms()):
@@ -191,8 +234,9 @@ def built_on_core(mol, core_xyz, match):
     full.AddConformer(layout, assignId=True)
     model = Chem.AddHs(full, addCoords=True)
     arm_atoms = set().union(*arms)
-    free = arm_atoms | {a.GetIdx() for a in model.GetAtoms()
-                        if a.GetSymbol() == "H" and a.GetNeighbors()[0].GetIdx() in arm_atoms}
+    free = arm_atoms | {
+        a.GetIdx() for a in model.GetAtoms() if a.GetSymbol() == "H" and a.GetNeighbors()[0].GetIdx() in arm_atoms
+    }
     field = AllChem.MMFFGetMoleculeForceField(model, AllChem.MMFFGetMoleculeProperties(model))
     for atom in range(model.GetNumAtoms()):
         if atom not in free:
@@ -220,7 +264,9 @@ def stand_as_bowl(model, bottom):
     """Turn the model like a bowl, in place: its middle at the origin, the bottom carbons down and the rim up (3Dmol's
     y-axis is up, and it spins about it)."""
     xyz = model.GetConformer().GetPositions()
-    bottom_atoms = [a.GetIdx() for a in model.GetAtoms() if a.HasProp("original") and a.GetIntProp("original") in bottom]
+    bottom_atoms = [
+        a.GetIdx() for a in model.GetAtoms() if a.HasProp("original") and a.GetIntProp("original") in bottom
+    ]
     heavy = [a.GetIdx() for a in model.GetAtoms() if a.GetSymbol() != "H"]
     up = xyz[heavy].mean(axis=0) - xyz[bottom_atoms].mean(axis=0)
     up /= np.linalg.norm(up)
