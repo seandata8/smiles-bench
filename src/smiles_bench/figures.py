@@ -389,6 +389,8 @@ def plot_overall(
         if note_under:  # across: the bar's place on the chart; up: the figure's own scale
             place = blended_transform_factory(ax.transData, figure.transFigure)
             x, align = position_of[note_under], "center"
+        elif company_colors:  # centred, under the companies' legend
+            place, x, align = figure.transFigure, 0.5, "center"
         else:
             place, x, align = figure.transFigure, 0.01, "left"
         figure.text(x, 0.01, "\n".join(notes), ha=align, va="bottom", fontsize=14 * scale["notes"], color="#5f5e5a",
