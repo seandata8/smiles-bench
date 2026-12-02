@@ -69,7 +69,7 @@ ax.vlines(table["score"], table["lower"], table["upper"], color=[company_color(m
 ax.scatter(table["score"], table["tokens"], s=220, color=[company_color(m) for m in table["model"]],
            edgecolor="white", linewidth=1.2, zorder=3)
 ax.axhline(LIMIT, color="#5f5e5a", linewidth=1.2, linestyle=":", zorder=2)
-ax.text(21, LIMIT * 1.08, "32,000-token limit", ha="left", va="bottom", fontsize=NAME_SIZE, color="#5f5e5a")
+ax.text(99, LIMIT * 1.08, "32,000-token limit", ha="right", va="bottom", fontsize=NAME_SIZE, color="#5f5e5a")
 ax.set_yscale("log")
 ax.set_ylim(900, 60_000)
 ax.set_yticks(TICKS)
