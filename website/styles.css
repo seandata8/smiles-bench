@@ -236,3 +236,7 @@ a.jump:hover { color: #2a78d6; }
 /* The benchmark card: cells left-aligned and at the top; the stage and item names in bold, kept on one line */
 #tbl-card th, #tbl-card td { text-align: left; vertical-align: top; }
 #tbl-card td:nth-child(1), #tbl-card td:nth-child(2) { font-weight: 600; white-space: nowrap; }
+
+/* The footnotes at the end of the page: on the page's beige, like the rest of the page (the theme gives this end
+   section, #quarto-appendix, a white background) */
+#quarto-appendix.default { background-color: transparent; }
