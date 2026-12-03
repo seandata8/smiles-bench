@@ -1,0 +1,5 @@
+# Gemma 4 12B with a 32,768-token context window instead of Ollama's default 4,096, so a local model gets the same
+# output limit as the cloud models (a ~140-token prompt plus MAX_TOKENS = 32,000 in src/smiles_bench/openrouter.py).
+# Make it with: ollama create gemma4-32k -f model_lists/gemma4-32k.Modelfile
+FROM gemma4:12b
+PARAMETER num_ctx 32768
