@@ -114,7 +114,8 @@ figcaption.quarto-float-caption { color: #3a3a3a !important; font-size: 1rem; }
 @media (max-width: 800px) { .molecule-pair { grid-template-columns: 1fr; } }
 
 /* The 3D models of a hardest molecule and its parent (3Dmol.js draws into these) */
-.viewer-3d { position: relative; width: 80%; aspect-ratio: 1 / 1; margin: 0 auto; border: 1.5px solid #d9cfb4; border-radius: 10px; }
+.viewer-3d { position: relative; width: 80%; aspect-ratio: 1 / 1; margin: 0 auto; border: 1.5px solid #d9cfb4; border-radius: 10px;
+  overflow: hidden; }  /* 3Dmol.js sizes its canvas to the box with its border, so clip it inside the border */
 .viewer-3d-single { width: 32%; }  /* one model on its own, not a pair */
 
 /* Plain line between two molecules in the same Discussion sub-section */
@@ -251,3 +252,9 @@ a.jump:hover { color: #2a78d6; }
 .section-bar .sub a { padding: 0.3rem 0.9rem; font-size: 0.9rem; white-space: nowrap; }
 /* A jump to a section stops below the bar, not under it */
 html { scroll-padding-top: 3rem; }
+
+/* The collapsible list of BetterBench scores (a Quarto callout): dark beige instead of the theme's blue */
+.callout.callout-style-default { border-left-color: #6b5f45 !important; border-color: #d9cfb4; }
+.callout .callout-header { background-color: #f0e6c8 !important; }
+.callout .callout-icon::before, .callout .callout-toggle::before { filter: sepia(1) saturate(0.6) brightness(0.55); }
+.callout, .callout .callout-body-container, .callout .callout-body, .callout table { background-color: transparent !important; }
